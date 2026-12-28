@@ -1,0 +1,29 @@
+// BioShock 2 Remastered: every place in Bioshock2HD.exe the mod reads, calls or hooks (GOG build 122864, linked to 0x10900000).
+#pragma once
+namespace A {
+// ---- the engine's variables
+constexpr unsigned Engine = 0x12394318, Names = 0x12393a40, Malloc = 0x1239430c, RenderThread = 0x12182528, MouseDevice = 0x123ab3c4, Rhi = 0x1219a10c;
+constexpr unsigned DataFrom = 0x11e2c000, DataTo = 0x124f9000, CodeFrom = 0x10901000, CodeTo = 0x11a0bad0;      // where variables and code lie
+// ---- one turn of the game
+constexpr unsigned MainLoop = 0x1093fe00;
+// ---- pictures the engine draws into: the makers of a color and of a depth picture get its name, the one of all of them has the shadow maps' size
+constexpr unsigned NewColor = 0x10f27760, NewDepth = 0x10f278d0, SceneBuffers = 0x10f4d110, ShadowSize = 0x10f4d71c, SetRes = 0x10f1bd30;
+// ---- the player and the camera
+constexpr unsigned PcTick = 0x109bc480, CamAnims = 0x109bc880, Event = 0x109a3870, SceneNode = 0x10b9b040, CamStep = 0x109bc776;
+// ---- the window
+constexpr unsigned OpenWindow = 0x11115e90, ToggleFull = 0x111170e0, ToggleByCommand = 0x11114a06, ToggleByKey = 0x11115706;
+// ---- Flash
+constexpr unsigned Film = 0x10a4f490, MenuCommand = 0x10a5c8f0, FlashBegin = 0x10f7cd70, FlashBitmap = 0x10f7cc70, BitmapTex = 0x10f7c840, BitmapGone = 0x10f7b880, ImageDone = 0x110556b5, FlashRoot = 0x11055b40, FlashHandler = 0x123a3ef0;
+constexpr unsigned FilmScaleIs = 0x11059280, ScaleVt[3] = {0x11b6fe0c, 0x11b6d654, 0x11b6d7ec};      // "how large is the screen", and the classes that ask
+constexpr unsigned LetterAt = 0x1107c81a, LetterSmall = 0x1107c820, LetterShape = 0x1107c83f, LetterNext = 0x1107c866;
+// ---- effects
+constexpr unsigned Emit = 0x10ac5610, MeshSection = 0x109ce770;
+// ---- what is left out with the distance: a thing's own distance, and the lights'
+constexpr unsigned Proxy = 0x10bb9180, ProxyRead = 0x10bb91dd, LightFar = 0x10c144e7;
+// ---- searching containers again
+constexpr unsigned CanReRoll = 0x10dbf420;
+// ---- the game's own settings files: a value read, a value set, the files written
+constexpr unsigned CfgGet = 0x10910b60, CfgSet = 0x109194b0, CfgFlush = 0x1090f230;
+// ---- the engine's allocator gives memory back
+constexpr unsigned Free = 0x10937810;
+}

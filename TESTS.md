@@ -1,0 +1,140 @@
+# Tests, benchmarks and known issues
+
+Version 1.00, tested on 27 December 2026 with the GOG version of BioShock 2 Remastered (1.0.122864) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
+
+The tests ran over one day, and what they found was fixed in between. After the last fixes (shadow map sizes, helmet, vertical sync, update question, the game's settings files) these were run again: the benchmarks, two stress runs, the controller test, the settings after a restart and an ordinary start. The save tests came last. The 14.7 minutes of watching for flicker, the 52 places next to the game alone, the comparison with DirectX 11 and the 470, 466 and 489 menu checks are from before them (one line has left the menu since, one has another name).
+
+The tests were run in the game itself. The mod has commands for that (see [BUILDING.txt](source/BUILDING.txt)): they load levels, move the camera the same way twice, press keys, move a test controller, count and time every picture, and take pictures to compare.
+
+
+Benchmarks
+-------
+
+3840x2160, no limit, no vertical sync, three places in each level, frames per second. "The game alone" is the game without the mod's work, with only the counting added, at its own highest settings (its FXAA on, 16x texture filter).
+
+| Level | The game alone | Mod, original look | Mod, its own settings | The same with DirectX 11 |
+| --- | --- | --- | --- | --- |
+| Siren Alley | 588 / 555 / 651 | 335 / 327 / 406 | 174 / 165 / 195 | 187 / 174 / 214 |
+| Pauper's Drop | 623 / 461 / 705 | 381 / 319 / 440 | 189 / 161 / 211 | 205 / 165 / 231 |
+| Dionysus Park | 451 / 743 / 831 | 299 / 419 / 472 | 134 / 213 / 363 | 120 / 225 / 403 |
+| Ryan Amusements | 553 / 774 / 449 | 346 / 422 / 294 | 168 / 198 / 134 | 173 / 232 / 121 |
+| Fontaine Futuristics | 618 / 550 / 668 | 384 / 329 / 422 | 179 / 174 / 210 | 191 / 184 / 224 |
+| Minerva's Den | 565 / 482 / 385 | 392 / 357 / 294 | 208 / 183 / 154 | 221 / 193 / 158 |
+| Free of the game's 4 GB | 1,181 to 834 MB | 1,923 to 1,779 MB | 1,922 to 1,755 MB | 1,784 to 1,522 MB |
+| Video memory used | 2.8 to 3.2 GB | 2.7 to 3.4 GB | 3.1 to 3.9 GB | 3.5 to 4.0 GB |
+
+The memory was read after each of the six levels, loaded one after the other. In a longer run through 13 levels the game alone went from 1,087 down to 371 MB, with the mod it still had 1,610 MB.
+
+With the mod's own settings 99% of the pictures took 3.3 to 8.7 ms at these places, with DirectX 11 3.3 to 11.4 ms, in the game alone 1.5 to 3.2 ms. The slowest place, the first one in Dionysus Park, is a hall full of light shafts and rain. There Deep Color costs the most.
+
+"Original look" is the look command of the tests: the game's own effects, but with TAA on, which takes about 1 ms at 4K.
+
+Where the time of one picture goes at 4K with the mod's own settings (Ryan Amusements, 5.4 ms, measured before the shadow maps got larger): the game's own drawing 2.3, ambient occlusion 1.5, TAA and SMAA 1.1, the rest 0.5.
+
+
+What was tested
+-------
+
+| Test | Result |
+| --- | --- |
+| The same 52 places in 13 levels in the game alone and with the mod, compared by eye | Passed after a fix (see "In the mod" below). The same picture with smoother edges (the game's own FXAA was off in these pictures). Three places differ for a reason: at two the level had set off an event at another moment, at one the mod shows mist at the end of a long room that the game leaves out from there |
+| Watch for flicker and broken shadows: 15 levels, 3 places each, standing, turning and moving, 14.7 minutes, 150,439 pictures compared one with the next by a program | Passed. Standing still, half as many dots flash as in the original look (42,000 against 81,000). The places that stood out were looked at: falling water, bubbles outside a window, an explosion and a scene of the level. No shadow or wall flickers by itself. Thin bright edges in front of moving water still shimmer a little |
+| Stress, Vulkan, 12 minutes: 476 random settings, 119 places, 164 walks, 79 shots, 68 pauses, 22 level changes, after 15 levels in the same run | Passed. No crash. Free memory went from 1,402 to 946 MB: each new mix of settings makes the graphics driver keep more shaders |
+| As in play, Vulkan, 20 minutes: 299 places, 344 walks, 182 shots, 128 pauses, 47 level changes, 131 weapons, no settings changed | Passed. No crash. Free memory 1,298 MB at the end, level (1,298 to 1,333 MB) in the last three minutes |
+| Both again with the last build, Vulkan: 6 minutes with 297 random settings and 6 level changes, 6 minutes as in play with 16 level changes | Passed. No crash. Free memory 1,419 MB after the first half, 1,255 MB at the end |
+| DirectX 11: 6 minutes with 250 random settings and 10 level changes, 8 minutes as in play with 19 level changes | Passed. No crash. Free memory went down to 767 MB with the random settings and to 1,258 MB as in play. It was still sinking at the end, so in very long sessions Vulkan is the safer choice |
+| Everything on or at its highest at once, at 4K and drawn at 8K (200%) | Passed. At 4K 142 fps with 4.2 GB of video memory, at 8K 31 to 37 fps with 7.6 GB. 1,959 MB of the game's own 4 GB were free both times |
+| Display modes: fullscreen 2560x1440 at 120 Hz, 1920x1080 at 60 Hz and 4K; borderless; a window of 3440x1440 | Passed after a fix: window, screen mode and picture as asked |
+| Another program in front, and minimized, in each display mode | Passed after a fix |
+| Interface, menus, map, weapon wheel and pause menu at 4:3, 16:9, 21:9 and 32:9 | Passed by pictures, after a fix for the wheel: health and ammo at the sides, everything else in the middle, nothing stretched |
+| Is anything drawn smaller than the picture and enlarged? Four levels checked by a program | Only the glow (a blur), the 128x128 waves in water and the edge mask of shadows. Text is drawn at the size it is shown at |
+| Render scale 50, 100, 150 and 200% | Passed after a fix: the same picture (mean difference 0.2 to 1.1 of 255) |
+| Field of view 60, 90, 120, and 45, 80 and 90 for the weapon | Passed by pictures, after a fix for the helmet (see "In the mod" below) |
+| The diving helmet at 4:3, 16:9, 21:9 and 32:9 | Passed by pictures after a fix |
+| Shadows with the game's own settings, with the mod's and without any, at 32 places in 5 levels | Passed after a fix: the same shadows in the same places, none missing, none too many. Their maps have four times as many points each way. The edges are as soft as the game's |
+| Frame rate limit 30, 60, 117, and vertical sync | Passed after a fix. The limits hold: 30.0, 60.0 and 117.0 fps. Vertical sync: this PC's graphics driver does not wait for the screen, not even for the game alone (819 fps when told to). The mod now sees that and waits by itself: 119.6 to 119.8 fps on the 120 Hz screen, 0.4 ms from one picture to the next (3.9 before). Vulkan: borderless, fullscreen and windowed; DirectX 11: borderless and fullscreen |
+| Game speed, height of a jump, length of a walk from 30 to 224 fps | Passed: game clock 1.00 and jump height 64.5 at every rate, walking 181 to 184 from 60 fps on |
+| 13 changed settings after a restart | Passed: all 13 kept |
+| Every page and every line of the mod's menu with the keyboard | Passed: 470 of 470 checks |
+| The same with a controller | Passed: 466 of 466 checks |
+| The same with the mouse: moving onto each line, arrows, sliders, clicks, back | Passed: 489 of 489 checks |
+| Test controller (made in software): look speeds, curves, dead zones, triggers, A and B swapped, remapping and the pictures that follow, vibration of a shot at 100, 50 and 0%, look centering | Passed: 42 of 42 checks |
+| Gyro of the test controller: 1.00 and 3.00, inverted, vertical share, four spaces, only while aiming, slower with a narrow view | Passed (part of the 42). At 1.00 the view turns exactly as far as the controller |
+| Button pictures for Xbox, DualShock 4, DualSense and Switch | Passed by pictures: weapon wheel, map, pause menu, training text |
+| TAA against the same view drawn at 200%, standing, turning and moving, two places | TAA is closer to it than SMAA, FXAA or no anti-aliasing in every case. At edges it is off by 1.0 to 1.5 of 255, SMAA by 1.8 to 2.0, none by 2.1 to 6.1 |
+| Vulkan against DirectX 11 | Passed: 32 places in 8 levels look the same. What differs is where drifting smoke and flickering lamps were at that moment |
+| No Vulkan, and a damaged Vulkan library | Passed: the game starts with DirectX 11 by itself both times |
+| Update question | Passed after a fix (the question never came up). A few seconds after the main menu appears it asks. No closes it, Never Show Again turns the check off, it does not come up inside a level. Yes was tried with an address that does not exist: it says so and changes nothing. Asked with the releases of another mod, as this one has none yet |
+| Installing an update from a file on the disk | Passed: a good ZIP is put in place and runs after the restart. One with a changed byte, one cut in half and one that is not this mod are refused, and nothing is changed |
+| Cutscene lock at a field of view of 110, with a scene faked by the test | Passed: the scene has the game's own view of 100, before and after it 110. The black bars are in the same places as in the game alone |
+| Camera switches, measured on the view itself | Head bob 4.1 units across, 0.4 when off. Shake 1.5 units, 0.02 when off. A shot of the rivet gun does not kick the view, with the switch on or off |
+| Switches for every effect | Seen working, in pictures or measured: bloom, depth of field, fog, indoor fog, atmosphere, light shafts, sun rays, heat haze, eye adaptation, color tint, soft particles, blood and water on the screen, god rays, halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion, every slider of the page Color, ambient occlusion, screen space reflections, reflections. The others are listed under "Not tested" |
+| The game's own settings files after playing with the mod and closing the game | Passed after a fix: window, size, texture distance, vertical sync and anti-aliasing are as they were before |
+| Two quick saves in Dionysus Park, a quick load, loading after a restart of the game, and loading the same save in the game without the mod | Passed: each time back at the place of the save |
+| Backups of these saves | Passed: both are in `Save Backups` about three seconds later, byte for byte the same as the save |
+| Seven made-up saves, an empty one, and one made just before the game is closed, in a test folder | Passed after a fix for the last case: the five newest are kept, the empty one is left out |
+| Alt+F4 and the X of the window | Passed: the game ends. Without the mod nothing happens |
+| An ordinary start without any test commands, with the settings as they come | Passed: main menu in 4K, the mod's pages open from Options with the keyboard, the update check runs (there is no release yet, so nothing is asked) |
+
+
+Found and fixed
+-------
+
+In the game:
+
+- Every menu picture was kept twice and never given back, which filled the game's 4 GB.
+- The camera's animations (steps, swings, shakes) moved 30 times a second and stuttered at higher frame rates.
+- Letters were small pictures of one size, stretched to the size of the screen.
+- The brightness option changed the colors of the whole desktop.
+- Small things, lights, mist and effects disappeared at a short distance, and people changed to simpler models close by.
+- Shadows far away or of small things were drawn from a map of 32 points across, a few squares.
+- Reflections were drawn at half the size of the picture.
+- On wide screens the weapon's hands were cut off at the wrists, and menus stood in the wrong place after a change of the shape. Narrow screens lost the sides of the view.
+- A connected controller turned the mouse off.
+- A container with something for the story could be searched again and lose it.
+- The game waited up to ten seconds for its launcher at every start.
+- Alt+F4 and the X of the window did nothing.
+- Fullscreen lost its picture or its size when another program came to the front.
+
+In the mod, by these tests:
+
+- With Deep Color everything that looks through something was black: falling water, puddles, glass, drops, hot air over a fire. The game copies the scene for these, and the copy had another format. Found by comparing with the game alone.
+- At a render scale other than 100% light shafts were missing and glass showed the wrong part of the scene.
+- The field of view was 75 as it came. The game's own is 100, so the picture looked zoomed in.
+- The switches for dust, mist and drops on the screen did nothing.
+- Fullscreen at a size other than the desktop's turned into a window after it was minimized.
+- The smallest stick movements past the dead zone did nothing.
+- The first line of each menu page did not react to the mouse, and BACK stood off its place.
+- The weapon and plasmid wheel was pulled to the left side of wide screens.
+- A higher Shadow Resolution changed almost nothing: only the largest shadows got more points. Now all of them grow with it (at one place 504 points before, 2,040 after).
+- "Shadows at Any Distance" and "Invert Mouse" were lines in the menu without any effect. The first is now "Detailed Far Shadows" and does what it says, the second is gone, as the game's own Controls page has it. All 100 lines were checked against the code after that.
+- Some of the mod's values (window, size, vertical sync, anti-aliasing, texture distance) were written into the game's own settings files and would have stayed there without the mod. Now these lines keep what they held before.
+- At 32:9 the rim of the diving helmet covered the sides of the view, and a wide Weapon Field of View pulled it into the picture from all sides.
+- The update question never appeared: it waited for a mark this game never sets. Now the menu itself says when its first page is shown.
+- Vertical sync did nothing with a graphics driver that does not wait for the screen.
+- A save made in the last three seconds before the game was closed got no backup. Now the next start makes it.
+
+
+Not fixed, and why
+-------
+
+- **Films** are files of 1920x1080 with 30 pictures a second, the plasmid films 640x368, those of Minerva's Den partly 1440x960. They keep their shape on every screen, with no more detail than they have.
+- **Shadows** come only from the lamps the level makers chose. The engine has no others. A lamp that flickers also makes its shadows flicker.
+- **Light shafts and most mist** are flat pictures in the level, not light. They can be turned off, not turned into real light.
+- **The crash inside the sound engine** (FMOD) that some players report did not happen in any test, so its cause was not found.
+- **Mistakes in the levels and scripts** that players know of are still there. They sit in the game's own scripts, which the mod does not change.
+- **Memory:** the game is a 32-bit program. It has 4 GB, whatever the PC has.
+
+
+Not tested
+-------
+
+- **Real controllers.** All controller tests used a controller made in software. Vibration, gyro and pictures on a real DualSense, DualShock 4, Xbox or Switch controller were not tried.
+- **The game's own list of saves and automatic saves.** Only quick saves were made and loaded.
+- **Linux and the Steam Deck.** The steps in the README come from how Wine and Proton work, not from a test.
+- **Other graphics cards** (GeForce, Arc, older Radeons), other versions of Windows and screens larger than 4K. 8K was only drawn, on a 4K screen.
+- **An update from GitHub from start to end.** There is no release yet to load. The question, the refusal of bad files and putting a good one in place were tested one by one.
+- **These switches were not seen at work,** because the tests did not find a place or a moment where the game uses the effect, or the difference was too small to be sure: radial blur, gaussian blur, sun glare, water ripples, recoil, motion blur, idle animations, weapon sway.
+- **Real cutscenes on ultrawide.** The lock was tested with a faked scene.
+- **The whole game.** The levels were tested one by one for minutes each, not played from start to end.
+- **The first minutes on a new PC,** when the graphics driver has not yet kept any shaders. Short stutters are to be expected then.

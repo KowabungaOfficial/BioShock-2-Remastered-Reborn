@@ -41,6 +41,7 @@ Features
 - **Shadows:** one map of up to 8192 points for all shadows (the game's own: 1024), and each shadow gets as many more in it. Far and small ones have at least 256 points across where the game gives them 32. Soft edges with 16 samples, or edges that get softer the further a shadow is from what casts it.
 - **Lighting:** ambient occlusion and screen space reflections as an addition, reflections at full size, sixteen bits for each color so that dark rooms and fog have no bands.
 - **Reflective water** as an option: pools and puddles mirror the room in front of you. Most of the game's water shows a fixed picture of some other place. It is off as it comes, the page Image Quality turns it on.
+- **Lost textures, remade:** some textures of 2010 are missing in the Remaster. The mod makes them anew out of the Remaster's own ones, so that things look much as they did then. See [below](#lost-textures-remade).
 - **Distance:** people and things keep their best models, small things, lights and effects are drawn further away, textures are loaded long before you see them, 16x texture filter.
 - **One switch each:** bloom, depth of field, fog, indoor fog, atmospheric effects, light shafts, sun rays, sun glare, heat haze, eye adaptation, color tint, radial blur, gaussian blur, blood and water on the screen, soft particles, motion blur, god rays, halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion, color grading (brightness, contrast, gamma, saturation, vibrance, temperature), head bob, weapon sway, camera shake, recoil, idle animations. One button brings the original look back.
 - **Any frame rate:** the game's speed, jumps and walking are the same from 30 to 224 fps (measured). The game moves its camera animations 30 times a second, whatever the frame rate; now they move with every picture.
@@ -79,6 +80,33 @@ Round windows in Outer Persephone and Fontaine Futuristics, pipes in Siren Alley
 ![The first two windows have frames of glass and panes of rock or gray in the game, and dark frames with clear panes with the mod; the pipes are half turquoise and half yellow in the game and yellow with the mod; the ceiling's glass has torn stripes for bars in the game and dark arches with the mod](images/textures4.jpg)
 
 
+Lost textures, remade
+-------
+
+The Remaster has new, larger textures, but some of the old ones were lost on the way, and the things that wore them show something else: bookshelves have a floor's boards, broken walls a striped concrete, a smashed vending machine looks new. In Dionysus Park, which lay under water for years, many things look clean, because their mossy textures are still laid out for the shapes of 2010.
+
+The mod makes 36 such textures anew, to look like those of 2010, out of **the Remaster's own textures**: its wood, rust, moss, dirt and cloth, laid into the clean version of the same thing and brought to the colors it had then. You do not need the game of 2010, and nothing of it is in this download: the mod holds only recipes (which texture, which part of it, what color), and your PC does the rest at the first start. That takes about 40 seconds, once, in the background, and you can go on playing. What was made shows after the next loading and stays in `BioShock2Reborn\cache` (about 25 MB). The game's files are not changed.
+
+What it is for:
+
+- 44 bookshelves in Ryan Amusements, Dionysus Park, Inner Persephone and Minerva's Den, and 61 wooden shelves in Pauper's Drop, Ryan Amusements and Minerva's Den
+- 108 trims and planks of worn wood, most of them in Ryan Amusements
+- some 160 pieces of rubble and broken walls in Siren Alley, Pauper's Drop and the Atlantic Express
+- moss and dirt on the columns, arches, counters, fence posts, door frames, wall lamps and wall machines of Dionysus Park
+- the broken El Ammo Bandito in Dionysus Park, and the bloody stretchers of Outer Persephone (the Remaster still has the picture for the stretchers, but they do not wear it)
+- the sign in Pauper's Drop that says "Downtown" again and not "T. Square", which is no place there, and the banner "Give yourself unto Her" there and in Fontaine Futuristics. No other words are changed, and none are invented
+- a door in Inner Persephone, four suitcases, the feet of seven pillars, the painted stairs in Siren Alley's Protector Trials map, seven steel pillars in Fontaine Futuristics
+- the colors of the cabinets, office shelves, sign frames and stools, for which Fix Wrong Textures alone uses the picture of their shine
+
+They are not copies. The colors and what a thing is made of are those of 2010, but each stain, the grain of the wood and the painted letters are the mod's own, and lie elsewhere when you hold the two games side by side. The coral in front of Fontaine Futuristics and some rocks in Adonis and Minerva's Den look different from 2010 too, and keep the Remaster's textures.
+
+The option is **Remake Lost Textures** (Reborn Options, Image Quality). It is on as it comes and needs Fix Wrong Textures.
+
+Without the option on the left, with it on the right:
+
+![A sign that says T. Square says Downtown; a clean green arch, clean door frames and a clean wall machine in Dionysus Park become mossy, stained and rusty; a new vending machine gets a burnt poster and dirty keys; a clean red stretcher becomes dark and bloody; a bookshelf made of a floor's dark boards becomes plain light wood](images/textures5.jpg)
+
+
 Fixes
 -------
 
@@ -98,7 +126,7 @@ Fixes
     - Ryan Amusements: the slot of the ticket machine at the entrance, a broken wooden shelf, a blanket and pillows, and the foot of the open red fridges, which was bare gray.
     - Fontaine Futuristics: seven steel pillars. In several levels: loose boards that lie around.
 
-    The cabinets, shelves, stools and sign frames use the picture the game has for their shine, which still shows them right, so the colors may not be exactly those of 2010. In Dionysus Park the mod uses the clean version of each thing, most of them with a tint that makes it as dark as the mossy one, because the right mossy version is not in the Remaster. The slot, the shelf, the pipes, pillows, blanket and boards were made for older textures that the Remaster does not have any more. They are laid onto the part of the newer one that shows the same. Which texture belongs where was looked up in the game of 2010, but nothing of that game is in the mod: no texture is added or changed. The tinted copies are left out of saved games. The windows, the glass ceiling, the open stairs and the broken counters are saved the way the mod put them right, with the game's own materials. One switch (Fix Wrong Textures) turns it off.
+    The cabinets, shelves, stools and sign frames use the picture the game has for their shine, which still shows them right, so the colors may not be exactly those of 2010. In Dionysus Park the mod uses the clean version of each thing, most of them with a tint that makes it as dark as the mossy one, because the mossy textures in the Remaster are still laid out for the shapes of 2010 and do not fit the new ones. The slot, the shelf, the pipes, pillows, blanket and boards were made for older textures that the Remaster does not have any more. They are laid onto the part of the newer one that shows the same. Which texture belongs where was looked up in the game of 2010, but nothing of that game is in the mod. (Most of these things get a texture of their own from the option [Remake Lost Textures](#lost-textures-remade). What is said here about cabinets, tints and clean versions goes for when that is off.) The tinted copies are left out of saved games. The windows, the glass ceiling, the open stairs and the broken counters are saved the way the mod put them right, with the game's own materials. One switch (Fix Wrong Textures) turns it off.
 - **Brightness** changed the colors of the whole desktop and left them changed. Now only the game's own picture gets brighter or darker.
 - **Blurred text:** every letter was one small picture, stretched to the size of the screen. Now each letter is drawn at the size it is shown at.
 - **Stuttering camera:** steps, swings and blows moved the view 30 times a second at any frame rate. Now they move with every picture.
@@ -119,7 +147,7 @@ In the game: Options, then Reborn Options, in the main menu or the pause menu.
 | Page | Options |
 | --- | --- |
 | Display | Display mode, resolution, refresh rate, aspect ratio, vertical sync, frame rate limit, renderer, performance display |
-| Image Quality | Render scale, anti-aliasing, TAA sharpness, sharpening, texture filtering, draw distance, best models, keep textures loaded, fix wrong textures, reflections, water ripples, reflective water and its strength, deep color |
+| Image Quality | Render scale, anti-aliasing, TAA sharpness, sharpening, texture filtering, draw distance, best models, keep textures loaded, fix wrong textures, remake lost textures, reflections, water ripples, reflective water and its strength, deep color |
 | Shadows and Lighting | Shadow resolution, edges, softness, detailed far shadows, ambient occlusion, screen space reflections |
 | Effects | Bloom, depth of field, fog, indoor fog, atmosphere, light shafts, sun rays, sun glare, heat haze, eye adaptation, color tint, radial and gaussian blur, blood on the screen, soft particles, motion blur, god rays |
 | Lens and Film | Halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion |

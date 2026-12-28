@@ -89,6 +89,7 @@ std::string Sha256(const std::vector<uint8_t>& d) {
 // ---------------------------------------------------------------- the ZIP
 uint32_t U32(const uint8_t* p) { uint32_t v; memcpy(&v, p, 4); return v; } uint16_t U16(const uint8_t* p) { uint16_t v; memcpy(&v, p, 2); return v; }
 // Deflate (RFC 1951): o has the size it must come to
+}
 bool Inflate(const uint8_t* in, size_t n, std::vector<uint8_t>& o) {
     size_t p = 0, at = 0; uint32_t hold = 0; int have = 0; bool bad = false;
     auto bits = [&](int k) { while (have < k) { if (p >= n) { bad = true; return 0u; } hold |= (uint32_t)in[p++] << have; have += 8; } const uint32_t v = hold & ((1u << k) - 1); hold >>= k; have -= k; return v; };
@@ -105,6 +106,7 @@ bool Inflate(const uint8_t* in, size_t n, std::vector<uint8_t>& o) {
             make(L, len, nl); make(D, len + nl, nd); }
         for (;;) { const int s = sym(L); if (s < 0) return false; if (s < 256) { if (at >= o.size()) return false; o[at++] = (uint8_t)s; continue; } if (s == 256) break; if (s > 285) return false; const size_t l = kL[s - 257] + bits(kLx[s - 257]); const int d = sym(D); if (d < 0 || d > 29) return false; const size_t b = kD[d] + bits(kDx[d]); if (bad || b > at || at + l > o.size()) return false; for (size_t i = 0; i < l; ++i, ++at) o[at] = o[at - b]; } }
     return !bad && at == o.size(); }
+namespace {
 uint32_t Crc(const uint8_t* d, size_t n) { static uint32_t t[256]; if (!t[1]) for (uint32_t i = 0; i < 256; ++i) { uint32_t c = i; for (int k = 0; k < 8; ++k) c = c & 1 ? 0xEDB88320u ^ (c >> 1) : c >> 1; t[i] = c; } uint32_t c = ~0u; while (n--) c = t[(c ^ *d++) & 255] ^ (c >> 8); return ~c; }
 // Which of its files belong where: the path from the game's folder on, or nothing. A folder around everything is taken off.
 std::string Belongs(std::string n) {

@@ -2,6 +2,7 @@
 // (menu_swf.h has only what is new), and here is what they show and what happens when something in them is chosen.
 #include "engine.h"
 #include "menu.h"
+#include "lost.h"
 #include "menu_swf.h"
 #include <math.h>
 #include <algorithm>
@@ -112,7 +113,7 @@ static void Restore(Page* p) { Settings was = g_cfg, def = kDefaults; for (auto&
 void Original() {      // the picture as the game was sold
     g_cfg.renderScale = 100; g_cfg.aaMode = 1; g_cfg.deepColor = 0; g_cfg.reflections = 0; g_cfg.aniso = 4; g_cfg.shadowRes = 1024; g_cfg.shadowSoft = 0; g_cfg.shadowFar = 0; g_cfg.recoil = 0; g_cfg.ao = 0; g_cfg.ssr = 0; g_cfg.drawDistance = 0; g_cfg.sharpLods = 0;
     for (const char* k : {"bloom", "dof", "fog", "indoorFog", "lightShafts", "sunRays", "sunGlare", "heatHaze", "grading", "tint", "radialBlur", "gaussBlur", "screenBlood", "atmosphere", "softParticles", "headBob", "weaponSway", "camShake", "viewKick", "idleZoom", "autoCenter"}) SettingsSet(k, "1");
-    for (const char* k : {"water", "fixMaterials", "exposure", "motionBlur", "godRays", "sharpen", "vignetteOn", "chromaOn", "grainOn", "halo", "flare", "lensDirt", "lensBend", "brightness", "vibrance", "temperature"}) SettingsSet(k, "0");
+    for (const char* k : {"water", "fixMaterials", "lostTextures", "exposure", "motionBlur", "godRays", "sharpen", "vignetteOn", "chromaOn", "grainOn", "halo", "flare", "lensDirt", "lensBend", "brightness", "vibrance", "temperature"}) SettingsSet(k, "0");
     g_cfg.contrast = g_cfg.saturation = g_cfg.gamma = 1.f; SettingsChanged(); SettingsSave(); }
 std::vector<std::pair<int, std::string>> ResolutionList(); std::vector<int> RefreshList(); void DisplayApply(); void DisplayRevert(); void DisplayKeep(); void CalibrateGyro(); std::vector<std::pair<std::string, std::string>> RemapList(); void RemapStart(int i); void RemapReset(); void UpdateAnswer(int a); std::string PadName();
 static DWORD s_keepUntil = 0;
@@ -139,6 +140,7 @@ static void Build() {
         Ch("Draw Distance", "drawDistance", "How far away small things, lights and effects are still drawn.", {{0, "THE GAME'S"}, {1, "FAR"}, {2, "HIGHEST"}}), Tg("Best Models at Any Distance", "sharpLods", "People and things keep their finest shape far away too."),
         Tg("Keep Textures Loaded", "streaming", "Textures are loaded in full from much further away, so that they do not sharpen in front of you."),
         Tg("Fix Wrong Textures", "fixMaterials", "The remaster gives some things the wrong texture or none. They get the right one out of the game's own files. Most of them change after the next loading."),
+        Tg("Remake Lost Textures", "lostTextures", ""),
         Tg("Real Time Reflections", "realReflections", "Mirrors, water and polished floors show the room."), Tg("Full Size Reflections", "reflections", "The game draws reflections at half size. This draws them at the full size."), Tg("Water Ripples", "ripples", "Rings on the water where something touches it."),
         Tg("Reflective Water", "water", "An addition: pools and puddles mirror the room as you see it. Most of the game's water only shows a fixed picture of some other place."), Sl("Reflective Water Strength", "waterStrength", .5f, 3, .1f, "%.0f%%", "", 100),
         Tg("Deep Color", "deepColor", "The world is drawn with more shades of each color, without bands in dark rooms and fog.")});
@@ -204,7 +206,7 @@ static void Draw() {
     for (int i = 0; i < kRows; ++i) { const int k = s_top + i; const bool on = !p.list && k < n; std::wstring l = L" ", v = L" "; int kind = 0, pos = 0; if (on) { const Item& q = p.items[k]; l = Wd(q.label); v = Wd(Shown(q)); kind = q.kind == K_SLIDER ? 3 : q.kind <= K_CHOICE ? 2 : 1; if (kind == 3) { l += L": " + v; v = L" "; pos = (int)lroundf((Val(q) - q.lo) / (q.hi - q.lo) * 100); pos = std::max(0, std::min(100, pos)); } }
         FILM(m, "RbRow", "%d,%d,%ls,%ls,%d", i, kind, l.c_str(), v.empty() ? L" " : v.c_str(), pos); }
     FILM(m, "RbSel", "%d,%d", p.list ? 0 : 1, s_sel - s_top);
-    std::string h = !s_msg.empty() ? s_msg : n ? p.items[s_sel].help : ""; if (h.empty()) h = " "; char pl[32] = " "; if (!p.list && n > kRows) snprintf(pl, sizeof pl, "%d / %d", s_sel + 1, n); const std::wstring wh = Wd(h), wp = Wd(pl); FILM(m, "RbTell", "%ls,%ls,%d,%d", wh.c_str(), wp.c_str(), s_top > 0 ? 1 : 0, !p.list && s_top + kRows < n ? 1 : 0);
+    std::string h = !s_msg.empty() ? s_msg : n ? !strcmp(p.items[s_sel].key, "lostTextures") ? LostStatus() : p.items[s_sel].help : ""; if (h.empty()) h = " "; char pl[32] = " "; if (!p.list && n > kRows) snprintf(pl, sizeof pl, "%d / %d", s_sel + 1, n); const std::wstring wh = Wd(h), wp = Wd(pl); FILM(m, "RbTell", "%ls,%ls,%d,%d", wh.c_str(), wp.c_str(), s_top > 0 ? 1 : 0, !p.list && s_top + kRows < n ? 1 : 0);
 }
 static void Sound(int n) { if (UObj* m = Movie("Pause")) FILM(m, "RbSound", "%d", n); }
 void MenuShow(const char* id) { if (s_pages.empty()) Build(); Page* p = Find(id); if (!p) return; const char* from = s_page ? s_page->id : ""; Fill(p); s_sel = s_top = 0; s_msg.clear(); for (size_t i = 0; i < p->items.size(); ++i) if (p->items[i].kind == K_PAGE && !strcmp(p->items[i].key, from)) s_sel = (int)i; s_page = p; Draw(); }

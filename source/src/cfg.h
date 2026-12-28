@@ -14,7 +14,7 @@ struct Settings {
     int aniso = 16, deepColor = 1, reflections = 1, realReflections = 1, ripples = 1, water = 0, drawDistance = 2, sharpLods = 1, streaming = 1;
     // Shadows and lighting
     int shadowRes = 4096, shadowSoft = 1, shadowFar = 1; float shadowSize = 1.f;
-    int ao = 1; float aoStrength = 1.f; int ssr = 0; float ssrStrength = 0.5f; float waterStrength = 1.f; int fixMaterials = 1;
+    int ao = 1; float aoStrength = 1.f; int ssr = 0; float ssrStrength = 0.5f; float waterStrength = 1.f; int fixMaterials = 1, lostTextures = 1;
     // The game's effects, each with a switch
     int bloom = 1, dof = 1, fog = 1, indoorFog = 1, lightShafts = 1, sunRays = 1, sunGlare = 1, heatHaze = 1, exposure = 0, grading = 1, tint = 1, radialBlur = 1, gaussBlur = 1, screenBlood = 1, atmosphere = 1, softParticles = 1;
     // What the mod adds

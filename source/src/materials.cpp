@@ -2,6 +2,7 @@
 // Which picture belongs to which shape was found by laying the shapes' own outlines over all pictures in the game's files. A list of what another mod replaces helped to know where to look; the pictures used here are all
 // the game's own.
 #include "engine.h"
+#include "lost.h"
 #include <math.h>
 #include <string.h>
 #include <algorithm>
@@ -33,8 +34,18 @@ static void AgainNone() { std::lock_guard<std::mutex> l(s_m); s_again.clear(); F
 // ---- the lists. The remaster has new, larger pictures, and some of them went to the wrong material, for example to one of the same name in another package. What they show does not fit the shape: its parts lie
 // elsewhere in the picture. Each of these materials gets the picture that fits, and it is always one that the same level has in memory already.
 // slot: which picture of the material. "#rrggbb": a color it is multiplied with, where the right picture is a clean one and the thing stands in a flooded place.
-struct Fix { const char *mat, *slot, *pic; };
+// "lost:name": one of the textures the Remaster lost (lost.cpp), when the player wants them and they are made; "=n": a number. need: only together with that texture. These take the place of what the list says otherwise for the same material and slot.
+struct Fix { const char *mat, *slot, *pic, *need = nullptr; };
 static const Fix kFix[] = {
+    // the Remaster gave the shelves the picture of a floor, the worn trims and planks the same one, and broken walls and rubble a striped concrete
+    {"GEN_Furniture.Shelves_diffuse_shader", "Diffuse", "lost:shelves"}, {"GEN_Furniture.Shelves_diffuse_shader", "NormalMap", "lost:shelves_n"}, {"GEN_Furniture.Shelves_diffuse_shader", "SpecularColorMap", "lost:shelves_s"}, {"GEN_Furniture.Shelves_diffuse_shader", "SpecularMask", "lost:shelves_s"},
+    {"GEN_Furniture.Shelves_diffuse_shader", "HeightMapStrength", "=0", "shelves"}, {"GEN_Furniture.Shelves_diffuse_shader", "Glossiness", "=20", "shelves"}, {"GEN_Furniture.Shelves_diffuse_shader", "SpecularBrightness", "=2", "shelves"},
+    {"GEN_FloorsWallsCeilings.Floor_Chewed", "Diffuse", "lost:chewed"}, {"GEN_FloorsWallsCeilings.Floor_Chewed", "NormalMap", "lost:chewed_n"}, {"GEN_FloorsWallsCeilings.Floor_Chewed", "SpecularMask", "lost:chewed_s"},
+    {"GTO_architecture.GTO_ceilingB", "Diffuse", "lost:ceilingb"}, {"GTO_architecture.GTO_ceilingB", "NormalMap", "lost:ceilingb_n"}, {"GTO_architecture.GTO_ceilingB", "SpecularColorMap", "lost:ceilingb_s"}, {"GTO_architecture.GTO_ceilingB", "DiffuseColor", "#ffffff", "ceilingb"},
+    {"GTO_signs.GTO_signD", "Diffuse", "lost:signd"}, {"GTO_signs.GTO_signD", "Opacity", "lost:signd"}, {"GTO_signs.GTO_signD", "SpecularColorMap", "lost:signd"},
+    {"MIS_Lamb.GathererVentCloth_Banner_diffuse_shader", "Diffuse", "lost:banner"}, {"MIS_Lamb.GathererVentCloth_Banner_diffuse_shader", "Opacity", "lost:banner"}, {"MIS_Lamb.GathererVentCloth_Banner_diffuse_shader", "SpecularColorMap", "lost:banner"},
+    {"GUL_Furniture.Cabinet", "Diffuse", "lost:cabinet"}, {"GUL_Furniture.shelf", "Diffuse", "lost:shelf"}, {"GTO_decor.bench_diffuse_shader", "Diffuse", "lost:bench"}, {"GUL_Signs.frame", "Diffuse", "lost:frame"},
+    {"Gen_Decor.suitcase_diffuse_shader", "Diffuse", "lost:suitcase"}, {"MA_Vending.Vending_Weapon_broken_shader", "Diffuse", "lost:vending"}, {"MA_Vending.Vending_Weapon_broken_shader", "Emissive", "lost:vending"}, {"MA_Vending.Vending_Weapon_broken_shader", "EmissiveBrightness", "=0.5", "vending"},
     // the color picture is one of something else; the one of the shine is still their own and shows them in their colors
     {"GUL_Furniture.Cabinet", "Diffuse", "GUL_Furniture.Cabinet_Spec"}, {"GUL_Furniture.shelf", "Diffuse", "GUL_Furniture.shelf_spec"}, {"GTO_decor.bench_diffuse_shader", "Diffuse", "GTO_decor.bench_specular"}, {"GUL_Signs.frame", "Diffuse", "GUL_Signs.Frame_spec"},
     // Dionysus Park: the dirty version of a thing has the pictures of something else; the ones of the clean version fit
@@ -44,13 +55,21 @@ static const Fix kFix[] = {
     {"GAL_Stairs.gate_01_fence_dirty", "DiffuseColor", "#8c8a78"}, {"GEN_WallMachinery.Walltech_dirty", "DiffuseColor", "#a0a080"}, {"Gen_BattleDebris.StraightCornerEndcapBroken_Diffuse_shader", "DiffuseColor", "#8a8f60"},
 };
 // Things whose own material fits them, but that were given another one: they keep their own. That has to be done while the level is loaded.
-struct Skin { const char *mesh, *mat; int slot; };
-static const Skin kSkin[] = {{"Gen_BattleDebris.Gen_Counter_StraightBroken", "GAL_Flood_Aftermath.StraightCapBroken_Sha", 0}, {"GEN_Stairways.stairs_open__256", "RED_Industrial.RED_Stairs_open", 0}};
+struct Skin { const char *mesh, *mat; int slot; const char* lost; };      // lost: with that texture they get a copy like the ones below
+static const Skin kSkin[] = {{"Gen_BattleDebris.Gen_Counter_StraightBroken", "GAL_Flood_Aftermath.StraightCapBroken_Sha", 0, "counter_broken"}, {"GEN_Stairways.stairs_open__256", "RED_Industrial.RED_Stairs_open", 0, "stairs"}};
 // Things that got a new shape for a new picture, but wear another material with a picture that is still laid out for the old shape, or the other way round. They get a copy of the material their shape was made for, multiplied with a color so that
 // it looks as dirty as the one they wore. mesh: * at its end stands for all that begin like this. dark: a lamp that is off. Other things that wear the same
 // material and still have the old shape keep it.
-struct Copy { const char *mesh, *mat; int slot; uint32_t tint; bool dark; };
+// pic: instead of a color, the dirty picture itself, laid out for the new shape (lost.cpp). mat "": the thing wears nothing of its own, but its list has an empty place for it, which only those have that were dirty in 2010.
+struct Copy { const char *mesh, *mat; int slot; uint32_t tint; bool dark; const char* pic = nullptr; };
 static const Copy kCopy[] = {
+    {"GAL_Modular_Architecture.GAL_BathColumn_Arch_128", "GAL_Flood_Aftermath.GAL_Arch_Shader", 0, 0xffffff, false, "arch"}, {"GAL_Modular_Architecture.GAL_BathColumn_*", "GAL_Flood_Aftermath.ExteriorColumns_Shader", 0, 0xffffff, false, "columns"},
+    {"GEN_Counter.Counter_90_Endcap", "GAL_Flood_Aftermath.StraightCapBroken_Sha", 0, 0xffffff, false, "counter"}, {"Gen_BattleDebris.Gen_Counter_StraightBroken", "GAL_Flood_Aftermath.StraightCapBroken_Sha", 0, 0xffffff, false, "counter_broken"}, {"GEN_Stairways.stairs_open__256", "RED_Industrial.RED_Stairs_open", 0, 0xffffff, false, "stairs"},
+    {"GEN_LightFixtures.Light_Wall_02*", "GEN_LightFixtures.Light_Ceiling_Dirty_Off", 0, 0xffffff, true, "lamp"}, {"GEN_LightFixtures.Light_Wall_02*", "GEN_LightFixtures.Light_ceiling_dirty", 0, 0xffffff, false, "lamp"}, {"GUL_Architecture.GUL_SteelPillar_Straight", "ABY_GilLab.ABY_steel_pillar_S", 0, 0xffffff, false, "steel"},
+    {"Gen_Doors.gate_01_fencepost", "GAL_Stairs.gate_01_fence_dirty", 0, 0xffffff, false, "fence"}, {"Gen_Doors.PeepHoleDoor_Frame", "GEN_Doorways.GAL_PeepHoleDoor", 0, 0xffffff, false, "peephole"},
+    {"GEN_WallMachinery.WallTech_A", "GEN_WallMachinery.Walltech_dirty", 0, 0xffffff, false, "wall_a"}, {"GEN_WallMachinery.WallTech_B", "GEN_WallMachinery.Walltech_dirty", 0, 0xffffff, false, "wall_a"}, {"GEN_WallMachinery.WallTech_G", "GEN_WallMachinery.Walltech_dirty", 0, 0xffffff, false, "wall_a"},
+    {"GEN_WallMachinery.WallTech_I", "GEN_WallMachinery.Walltech_dirty", 0, 0xffffff, false, "wall_i"}, {"GEN_WallMachinery.WallTech_J", "GEN_WallMachinery.Walltech_dirty", 0, 0xffffff, false, "wall_i"},
+    {"GEN_WallMachinery.WallTech_Anim_A", "", 0, 0xffffff, false, "wall_anim"}, {"GEN_WallMachinery.WallTech_Anim_A", "", 1, 0xffffff, false, "piston"},
     {"GAL_Modular_Architecture.GAL_BathColumn_Column_*", "GAL_Flood_Aftermath.ExteriorColumns_Shader", 0, 0x787460, false}, {"GAL_Modular_Architecture.GAL_BathColumn_*", "GAL_Flood_Aftermath.ExteriorColumns_Shader", 0, 0xb5c4a8, false}, {"GAL_Modular_Architecture.GAL_BathColumn_Arch_128", "GAL_Flood_Aftermath.GAL_Arch_Shader", 0, 0x839d5c, false},
     {"GEN_OceanWindows.Oceanwindow_*", "GEN_OceanWindows.window_dirty", 0, 0xfff0d8, false}, {"GEN_Counter.Counter_90_Endcap", "GAL_Flood_Aftermath.StraightCapBroken_Sha", 0, 0xeaca72, false},
     {"GEN_LightFixtures.Light_Wall_02*", "GEN_LightFixtures.Light_Ceiling_Dirty_Off", 0, 0xb8b7b1, true}, {"GEN_LightFixtures.Light_Wall_02*", "GEN_LightFixtures.Light_ceiling_dirty", 0, 0xb8b7b1, false},
@@ -63,6 +82,12 @@ static const Turn kTurn[] = {{"GEN_OceanWindows.Oceanwindow_256_corner_halfdome"
 // Parts of things with no material at all: they get the one of the same part in a sister of the thing.
 struct Part { const char *mesh, *mat; int slot; };
 static const Part kPart[] = {{"Res_Decor.Fridge_Red_Opened", "Res_Decor.Fridge_Diffuse_shader", 1}};
+// Shapes that wear the picture of something else in the Remaster and had one of their own in 2010: their material becomes a copy with that one. unless: not in a level that has this material.
+struct Own { const char* mesh; int slot; const char* pic; const char* unless; };
+static const Own kOwn[] = {
+    {"med_furniture.gurney", 0, "gurney"}, {"GEN_ArchesAndPillars.pillar_03_base", 0, "pillar", "PRE_Misc.BioRock"}, {"Gen_Doors.MedDoorClosedPreview", 0, "door"},
+    {"Rec_Stores.Shelving_justshelf_single", 0, "shelving"}, {"Rec_Stores.Shelving_justshelf_quad", 0, "shelving"}, {"Rec_Stores.Shelving_low", 0, "shelving_low"}, {"Rec_Stores.Shelving_justshelf_single_broken", 0, "shelving_old"},
+};
 // Shapes that still lie on an old picture which the remaster does not have any more, and that were given a picture in which the parts lie elsewhere. Their points in the picture are moved onto the part of it that shows what belongs there:
 // all points from first to last as one piece onto the middle of the place, or each piece of the shape for itself to somewhere in the place. points: how many the shape has, so that another one of the same name is left alone.
 // fits: a material that fits the shape as it is. When a thing of the level wears that, the shape is put back.
@@ -78,33 +103,40 @@ static const Lay kLay[] = {
 };
 static const int kFixes = sizeof kFix / sizeof *kFix;
 // Done: one place in a material that holds something else now.
-struct Done { UObj* m; int fix, off; uint32_t was, now; std::string wasPath; }; static std::vector<Done> s_done; static volatile LONG s_new = 0; static bool s_on = false; static uint8_t s_off[kFixes]; static int s_parts = 0;
+struct Done { UObj* m; int fix, off; uint32_t was, now; std::string wasPath; }; static std::vector<Done> s_done; static volatile LONG s_new = 0; static bool s_on = false; static int s_old = -1; static uint8_t s_off[kFixes]; static int s_parts = 0;
 static void Put(const Done& d, bool on) { uint32_t& p = d.m->At<uint32_t>(d.off); const uint32_t v = on ? d.now : d.was; if (p != v) { p = v; Again(d.m); } }
 // Once after new materials were loaded, and when the switch was used: all materials and pictures are gone through a single time.
 static std::string Low(std::string s) { for (char& c : s) c = (char)tolower(c); return s; }
 static const char* Last(const char* p) { const char* d = strrchr(p, '.'); return d ? d + 1 : p; }
 // The copies of the level that is being loaded. The game makes them with the same call with which it copies a material itself. They hold the picture of the one they were made of, and go away with the level like all its things.
 static std::map<std::pair<UObj*, const Copy*>, UObj*> s_copies; static int s_worn = 0, s_made = 0, s_turned = 0; static std::unordered_map<UObj*, int> s_seen;
-static UObj* Copied(UObj* base, const Copy& c) {
-    UObj*& have = s_copies[{base, &c}]; if (have) return have; if (!base || !IsMat(base)) return nullptr;
+static UObj* CopyOf(UObj* base, uint32_t tint, bool dark, const char* pic) {
+    if (!base) return nullptr; if (pic && ObjName(ObjClass(base)) == "Texture") return LostPicture(LostJob(pic), base);      // (a picture that is worn as it is, without a material)
+    if (!IsMat(base)) return nullptr; UObj* t = pic ? LostPicture(LostJob(pic), base) : nullptr; if (pic && !t) return nullptr;
     UObj* m = ((UObj* (__cdecl*)(UObj*, UObj*, uint32_t, uint32_t, uint32_t, uint32_t, UObj*, void*, void*))G(A::MakeObject))(ObjClass(base), base->At<UObj*>(0x1c), 0, 0, 4, 0, base, GV<void*>(A::ErrorOut), nullptr); if (!m) return nullptr;
     int drawn = 0; for (int i = 0; i < 6; ++i) { UObj*& d = m->At<UObj*>(A::DeviceBind + 4 * i); drawn += d != nullptr; d = nullptr; }      // its drawing form is made anew
-    static const Field col = FieldIn("Shader", "DiffuseColor"), glow = FieldIn("Shader", "EmissiveBrightness"); if (col.ok()) m->At<uint32_t>(col.off) = c.tint | 0xff000000; if (c.dark && glow.ok()) m->At<float>(glow.off) = 0;
-    ++s_made; if (drawn) Log("%s had been drawn before it was copied", Path(base).c_str()); return have = m; }
+    static const Field col = FieldIn("Shader", "DiffuseColor"), glow = FieldIn("Shader", "EmissiveBrightness"); if (col.ok()) m->At<uint32_t>(col.off) = tint | 0xff000000; if (dark && glow.ok()) m->At<float>(glow.off) = 0;
+    if (t) { static const Field df = FieldIn("Shader", "Diffuse"); UObj* was = df.ok() ? m->At<UObj*>(df.off) : nullptr; if (!was) return nullptr; for (auto n : kSlots) { const Field q = FieldIn("Shader", n); if (q.ok() && m->At<UObj*>(q.off) == was) m->At<UObj*>(q.off) = t; } for (auto n : kMasks) { const Field q = FieldIn("Shader", n); if (q.ok() && m->At<Mask>(q.off).m == was) m->At<Mask>(q.off).m = t; } }      // a material keeps its make: where it had one picture twice, it has the new one twice
+    ++s_made; if (drawn) Log("%s had been drawn before it was copied", Path(base).c_str()); return m; }
+static UObj* Copied(UObj* base, const Copy& c) { UObj*& have = s_copies[{base, &c}]; return have ? have : have = CopyOf(base, c.tint, c.dark, c.pic); }
 static bool Like(const char* pattern, const std::string& path) { const size_t n = strlen(pattern); return n && pattern[n - 1] == '*' ? !_strnicmp(pattern, path.c_str(), n - 1) : Same(path, pattern); }
 struct Was { const Lay* l; std::vector<uint32_t> uv; }; static std::unordered_map<UObj*, Was> s_was;      // how the points of a shape lay before, for as long as the level is loaded
+static bool IsLost(const Fix& f) { return !strncmp(f.pic, "lost:", 5); } static bool IsPic(const Fix& f) { return *f.pic != '#' && *f.pic != '=' && !IsLost(f); }
+static bool Usable(int i) {      // with a remade texture the entries that go without one stand back
+    static int job[kFixes]; static bool known = false; if (!known) { known = true; for (int k = 0; k < kFixes; ++k) { const char* n = IsLost(kFix[k]) ? kFix[k].pic + 5 : kFix[k].need; job[k] = n ? LostJob(n) : -1; if (n && job[k] < 0) Log("There is no texture %s", n); } }
+    if (IsLost(kFix[i]) || kFix[i].need) return LostHas(job[i]); for (int k = 0; k < kFixes; ++k) if (k != i && job[k] >= 0 && LostHas(job[k]) && !strcmp(kFix[k].mat, kFix[i].mat) && !strcmp(kFix[k].slot, kFix[i].slot)) return false; return true; }
 static void Pass() {
-    static std::unordered_map<std::string, int> want; if (want.empty()) { for (auto& f : kFix) { want[Low(Last(f.mat))] |= 1; if (*f.pic != '#') want[Low(Last(f.pic))] |= 2; } }
+    static std::unordered_map<std::string, int> want; if (want.empty()) { for (auto& f : kFix) { want[Low(Last(f.mat))] |= 1; if (IsPic(f)) want[Low(Last(f.pic))] |= 2; } }
     static int at[kFixes]; static bool known = false; if (!known) { if (FieldIn("Shader", "Diffuse").off < 0) return; known = true; for (int i = 0; i < kFixes; ++i) at[i] = FieldIn("Shader", kFix[i].slot).off; }
-    LARGE_INTEGER t0, t1, fq; QueryPerformanceCounter(&t0); int n = 0; UObj** o = Objects(&n); if (!o) return; typedef std::unordered_map<std::string, std::vector<UObj*>> List; List mats, pics; std::unordered_map<UObj*, int> live; for (auto& d : s_done) { live[d.m]; if (d.was && *kFix[d.fix].pic != '#') live[(UObj*)d.was]; } UObj *shader = ClassOf("Shader"), *tex = ClassOf("Texture");
+    LARGE_INTEGER t0, t1, fq; QueryPerformanceCounter(&t0); int n = 0; UObj** o = Objects(&n); if (!o) return; typedef std::unordered_map<std::string, std::vector<UObj*>> List; List mats, pics; std::unordered_map<UObj*, int> live; for (auto& d : s_done) { live[d.m]; if (d.was && !d.wasPath.empty()) live[(UObj*)d.was]; } UObj *shader = ClassOf("Shader"), *tex = ClassOf("Texture");
     for (int i = 0; i < n; ++i) { UObj* x = o[i]; if (!x) continue; if (!live.empty()) { auto l = live.find(x); if (l != live.end()) l->second = 1; } UObj* c = ObjClass(x); if (c != shader && c != tex) continue; const auto w = want.find(Low(ObjName(x))); if (w == want.end()) continue; if ((w->second & 1) && c == shader) mats[Low(Path(x))].push_back(x); if ((w->second & 2) && c == tex) pics[Low(Path(x))].push_back(x); }
     // what was set right before is kept only as long as all the things are still the same ones: another place may have put something else where they lay
     auto Is = [](List& l, const char* p, UObj* x) { auto i = l.find(Low(p)); if (i != l.end()) for (UObj* q : i->second) if (q == x) return true; return false; };
-    std::vector<Done> keep; for (auto& d : s_done) { const Fix& f = kFix[d.fix]; if (live[d.m] && Is(mats, f.mat, d.m) && (*f.pic == '#' || (Is(pics, f.pic, (UObj*)d.now) && (!d.was || (live[(UObj*)d.was] && Path((UObj*)d.was) == d.wasPath))))) keep.push_back(d); } if (keep.size() != s_done.size()) AgainNone(); s_done.swap(keep);
-    for (int i = 0; i < kFixes; ++i) { const Fix& f = kFix[i]; auto ms = mats.find(Low(f.mat)); if (ms == mats.end() || at[i] < 0) continue; const bool color = *f.pic == '#'; auto ps = pics.find(Low(f.pic)); if (!color && ps == pics.end()) continue;
+    std::vector<Done> keep; for (auto& d : s_done) { const Fix& f = kFix[d.fix]; if (live[d.m] && Is(mats, f.mat, d.m) && (d.wasPath.empty() || (live[(UObj*)d.was] && Path((UObj*)d.was) == d.wasPath))) { if (!Usable(d.fix)) Put(d, false); else if (IsPic(f) ? Is(pics, f.pic, (UObj*)d.now) : !IsLost(f) || LostIs((UObj*)d.now, LostJob(f.pic + 5))) keep.push_back(d); } } if (keep.size() != s_done.size()) AgainNone(); s_done.swap(keep);
+    for (int i = 0; i < kFixes; ++i) { const Fix& f = kFix[i]; auto ms = mats.find(Low(f.mat)); if (ms == mats.end() || at[i] < 0 || !Usable(i)) continue; const bool color = *f.pic == '#', old = IsLost(f); auto ps = pics.find(Low(f.pic)); if (IsPic(f) && ps == pics.end()) continue;
         for (UObj* m : ms->second) { bool have = false; for (auto& d : s_done) have |= d.fix == i && d.m == m; if (have) continue; Done d = {m, i, at[i], m->At<uint32_t>(at[i]), 0, ""};
-            if (color) d.now = strtoul(f.pic + 1, nullptr, 16) | (d.was & 0xff000000); else { UObj* pic = ps->second[0]; for (UObj* p : ps->second) if (Top(p) == Top(m)) pic = p; d.now = (uint32_t)pic; if (d.was) d.wasPath = Path((UObj*)d.was); } if (d.was != d.now) s_done.push_back(d); } }
-    s_copies.clear(); s_seen.clear(); s_was.clear(); if (s_turned) { Log("Things with the material of one part on another: %d", s_turned); s_turned = 0; } int k = 0; for (auto& d : s_done) { const bool on = s_on && !s_off[d.fix]; Put(d, on); k += on; } QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&fq); if (k || s_parts || s_worn) Log("Wrong textures set right here: %d, parts without one: %d, things that got a copy: %d of %d (%.1f ms)", k, s_parts, s_worn, s_made, (t1.QuadPart - t0.QuadPart) * 1000. / fq.QuadPart); }
+            if (color) d.now = strtoul(f.pic + 1, nullptr, 16) | (d.was & 0xff000000); else if (*f.pic == '=') { const float v = (float)atof(f.pic + 1); memcpy(&d.now, &v, 4); } else if (old) { if (!(d.now = (uint32_t)LostPicture(LostJob(f.pic + 5), m))) continue; if (d.was) d.wasPath = Path((UObj*)d.was); } else { UObj* pic = ps->second[0]; for (UObj* p : ps->second) if (Top(p) == Top(m)) pic = p; d.now = (uint32_t)pic; if (d.was) d.wasPath = Path((UObj*)d.was); } if (d.was != d.now) s_done.push_back(d); } }
+    s_copies.clear(); s_seen.clear(); s_was.clear(); LostNewLevel(); if (s_turned) { Log("Things with the material of one part on another: %d", s_turned); s_turned = 0; } int k = 0; for (auto& d : s_done) { const bool on = s_on && !s_off[d.fix]; Put(d, on); k += on; } QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&fq); if (k || s_parts || s_worn) Log("Wrong textures set right here: %d, parts without one: %d, things that got a copy: %d of %d (%.1f ms)", k, s_parts, s_worn, s_made, (t1.QuadPart - t0.QuadPart) * 1000. / fq.QuadPart); }
 static void (__fastcall* o_ShaderLoaded)(UObj*); static void __fastcall Hk_ShaderLoaded(UObj* m) { o_ShaderLoaded(m); InterlockedExchange(&s_new, 1); }
 static float FromHalf(uint16_t h) { const int e = h >> 10 & 31, m = h & 1023; const float v = e ? ldexpf((float)(m + 1024), e - 25) : ldexpf((float)m, -24); return h >> 15 ? -v : v; }
 static uint16_t ToHalf(float v) { const uint16_t s = v < 0 ? 0x8000 : 0; v = fabsf(v); if (v < 6.104e-5f) return s | (uint16_t)lrintf(v * 16777216.f); int e; const float m = frexpf(v, &e); int k = (int)lrintf(m * 2048.f) - 1024; e += 14; if (k > 1023) { k = 0; ++e; } return e > 30 ? s | 0x7bff : s | (uint16_t)(e << 10 | k); }
@@ -127,8 +159,9 @@ static void PutBack(UObj* m, UObj* wears) {
     if (m->At<int>(0x164) > 0 && Readable(list, 0x2c) && *(int*)(list + 0x20) == (int)uv.size() && Readable(*(void**)(list + 0x18), uv.size() * 4)) { memcpy(*(void**)(list + 0x18), uv.data(), uv.size() * 4); Log("%s is worn with something that fits it: put back", w->second.l->mesh); } s_was.erase(w); }
 static void (__fastcall* o_MeshLoaded)(UObj*);
 static void __fastcall Hk_MeshLoaded(UObj* m) {
-    if (g_cfg.fixMaterials) { static std::unordered_map<std::string, int> names; if (names.empty()) { for (auto& p : kPart) names[Low(Last(p.mesh))] = 1; for (auto& l : kLay) names[Low(Last(l.mesh))] = 1; } static const Field q = FieldIn("StaticMesh", "Materials");
-        if (names.count(Low(ObjName(m)))) { const std::string path = Path(m); for (auto& l : kLay) if (Same(path, l.mesh)) LayOut(m, l); for (auto& p : kPart) if (q.ok() && Same(path, p.mesh)) if (UObj* t = Find(p.mat, "Shader", m)) { Arr& l = m->At<Arr>(q.off); for (int i = 0; i < l.n && i < 8; ++i) if (p.slot < 0 || p.slot == i) { UObj*& a = *(UObj**)(l.p + i * 12); if (!a) { a = t; ++s_parts; } } } } }
+    if (g_cfg.fixMaterials) { static std::unordered_map<std::string, int> names; if (names.empty()) { for (auto& p : kPart) names[Low(Last(p.mesh))] = 1; for (auto& l : kLay) names[Low(Last(l.mesh))] = 1; for (auto& o : kOwn) names[Low(Last(o.mesh))] = 1; } static Field q = {-1, 0, 0}; static int left = 200;      // (the first shapes come before the engine knows what a shape is)
+        if (!q.ok() && left > 0) { --left; q = FieldIn("StaticMesh", "Materials"); if (q.ok()) Log("Shapes are looked at while they are loaded: %x (%d)", q.off, left); }
+        if (names.count(Low(ObjName(m)))) { const std::string path = Path(m); for (auto& o : kOwn) if (q.ok() && LostHas(LostJob(o.pic)) && Same(path, o.mesh) && (!o.unless || !Find(o.unless, "Shader"))) { Arr& l = m->At<Arr>(q.off); if (o.slot < l.n) if (UObj* t = CopyOf(*(UObj**)(l.p + o.slot * 12), 0xffffff, false, o.pic)) { *(UObj**)(l.p + o.slot * 12) = t; ++s_parts; } } for (auto& l : kLay) if (Same(path, l.mesh)) LayOut(m, l); for (auto& p : kPart) if (q.ok() && Same(path, p.mesh)) if (UObj* t = Find(p.mat, "Shader", m)) { Arr& l = m->At<Arr>(q.off); for (int i = 0; i < l.n && i < 8; ++i) if (p.slot < 0 || p.slot == i) { UObj*& a = *(UObj**)(l.p + i * 12); if (!a) { a = t; ++s_parts; } } } } }
     o_MeshLoaded(m); }
 // What a thing wears, l: its own list. Most things wear nothing of their own or something that is right, so the names are looked at once for each material.
 static std::map<std::string, int> s_who;      // tests: what kinds of things these are
@@ -144,15 +177,15 @@ static int __cdecl Hk_Save(void* a, void* b, void* c, void* d, void* e, void* f,
 static void Worn(UObj* m, Arr& l, UObj* a) {
     UObj** w = (UObj**)l.p; static const Field q = FieldIn("StaticMesh", "Materials"); if (!q.ok()) return; Arr& own = m->At<Arr>(q.off);
     if (l.n >= 2 && !w[0] && w[1]) { const std::string p = Path(m); for (auto& t : kTurn) if (t.second < l.n && w[t.second] && !w[t.first] && Same(p, t.mesh)) { std::swap(w[t.first], w[t.second]); ++s_turned; } }
-    for (int i = 0; i < l.n && i < 4 && i < own.n; ++i) if (w[i]) {
-        auto s = s_seen.insert({w[i], 0}); if (s.second) { const std::string p = Path(w[i]); for (auto& c : kCopy) if (Same(p, c.mat)) s.first->second = 1; } if (!s.first->second) continue;
-        const std::string p = Path(m), n = Path(w[i]); for (auto& c : kCopy) if (c.slot == i && Same(n, c.mat) && Like(c.mesh, p)) if (UObj* t = Instead().ok() ? Copied(*(UObj**)(own.p + i * 12), c) : nullptr) { s_stands[t] = w[i]; t->At<UObj*>(Instead().off) = w[i]; w[i] = t; ++s_worn; if (g_cfg.dbgLog && a) ++s_who[ObjName(ObjClass(a))]; break; } } }
+    for (int i = 0; i < l.n && i < 4 && i < own.n; ++i) {
+        auto s = s_seen.insert({w[i] ? w[i] : m, 0}); if (s.second) { const std::string p = w[i] ? Path(w[i]) : "", q = Path(m); for (auto& c : kCopy) if (Same(p, c.mat) && (w[i] || Like(c.mesh, q))) s.first->second = 1; } if (!s.first->second) continue;
+        const std::string p = Path(m), n = w[i] ? Path(w[i]) : ""; for (auto& c : kCopy) if (c.slot == i && Same(n, c.mat) && Like(c.mesh, p) && (!c.pic || LostHas(LostJob(c.pic)))) if (UObj* t = Instead().ok() ? Copied(*(UObj**)(own.p + i * 12), c) : nullptr) { s_stands[t] = w[i]; t->At<UObj*>(Instead().off) = w[i]; w[i] = t; ++s_worn; if (g_cfg.dbgLog && a) ++s_who[ObjName(ObjClass(a))]; break; } } }
 static int s_actors = 0; static void (__fastcall* o_ActorLoaded)(UObj*);
 static void __fastcall Hk_ActorLoaded(UObj* a) {
-    if (g_cfg.fixMaterials) { static Field sm = {-1, 0, 0}, sk = {-1, 0, 0}; static int left = 200; if ((!sm.ok() || !sk.ok()) && left > 0) { --left; sm = FieldIn("Actor", "StaticMesh"); sk = FieldIn("Actor", "Skins"); if (sm.ok()) Log("Things are looked at while they are loaded: %x %x (%d)", sm.off, sk.off, left); } UObj* m = sm.ok() && sk.ok() ? a->At<UObj*>(sm.off) : nullptr; ++s_actors; if (m) { Arr& l = a->At<Arr>(sk.off); if (l.n > 0) for (auto& k : kSkin) if (k.slot < l.n) { UObj*& s = ((UObj**)l.p)[k.slot]; if (s && Same(ObjName(m), Last(k.mesh)) && Same(Path(m), k.mesh) && Same(Path(s), k.mat)) { s = nullptr; ++s_parts; } }
+    if (g_cfg.fixMaterials) { static Field sm = {-1, 0, 0}, sk = {-1, 0, 0}; static int left = 200; if ((!sm.ok() || !sk.ok()) && left > 0) { --left; sm = FieldIn("Actor", "StaticMesh"); sk = FieldIn("Actor", "Skins"); if (sm.ok()) Log("Things are looked at while they are loaded: %x %x (%d)", sm.off, sk.off, left); } UObj* m = sm.ok() && sk.ok() ? a->At<UObj*>(sm.off) : nullptr; ++s_actors; if (m) { Arr& l = a->At<Arr>(sk.off); if (l.n > 0) for (auto& k : kSkin) if (k.slot < l.n && !LostHas(LostJob(k.lost))) { UObj*& s = ((UObj**)l.p)[k.slot]; if (s && Same(ObjName(m), Last(k.mesh)) && Same(Path(m), k.mesh) && Same(Path(s), k.mat)) { s = nullptr; ++s_parts; } }
             if (l.n > 0) { Worn(m, l, a); if (!s_was.empty()) PutBack(m, ((UObj**)l.p)[0]); } } }
     o_ActorLoaded(a); }
-void MaterialsTick() { const bool on = g_cfg.fixMaterials != 0; if (on == s_on && !s_new) return; s_on = on; InterlockedExchange(&s_new, 0); Pass(); s_parts = s_worn = s_made = 0; for (auto& w : s_who) Log("  %s: %d", w.first.c_str(), w.second); s_who.clear(); }
+void MaterialsTick() { LostTick(); const bool on = g_cfg.fixMaterials != 0; if (on == s_on && !s_new && s_old == g_cfg.lostTextures) return; s_on = on; s_old = g_cfg.lostTextures; InterlockedExchange(&s_new, 0); Pass(); s_parts = s_worn = s_made = 0; for (auto& w : s_who) Log("  %s: %d", w.first.c_str(), w.second); s_who.clear(); }
 void MaterialsEarly() { GameCodeHook(G(A::SavePackage), (void*)&Hk_Save, (void**)&o_Save, "a saved game is written"); GameCodeHook(G(A::DeviceMaterial), (void*)&Hk_Dev, (void**)&o_Dev, "the drawing form of a material"); GameCodeHook(G(A::ShaderLoaded), (void*)&Hk_ShaderLoaded, (void**)&o_ShaderLoaded, "a material was loaded"); GameCodeHook(G(A::MeshLoaded), (void*)&Hk_MeshLoaded, (void**)&o_MeshLoaded, "a shape was loaded"); GameCodeHook(G(A::ActorLoaded), (void*)&Hk_ActorLoaded, (void**)&o_ActorLoaded, "a thing was loaded"); }
 static void Like(UObj* m, UObj* t) {
     for (auto n : kSlots) { const Field q = FieldIn("Shader", n); if (q.ok()) m->At<UObj*>(q.off) = t->At<UObj*>(q.off); } for (auto n : kMasks) { const Field q = FieldIn("Shader", n); if (q.ok()) m->At<Mask>(q.off) = t->At<Mask>(q.off); }

@@ -1,13 +1,34 @@
 # Tests, benchmarks and known issues
 
-Version 1.02, tested on 27 and 28 December 2026 with the GOG version of BioShock 2 Remastered (1.0.122864) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
+Version 1.03, tested on 27 and 28 December 2026 with the GOG version of BioShock 2 Remastered (1.0.122864) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
 
-What is new in [1.02](#new-in-102) and in [1.01](#new-in-101) has its own tests. Everything after these two sections was tested with 1.00 and was not run again, except where they say so.
+What is new in [1.03](#new-in-103), [1.02](#new-in-102) and [1.01](#new-in-101) has its own tests. Everything after these three sections was tested with 1.00 and was not run again, except where they say so.
 
 The tests of 1.00 ran over one day, and what they found was fixed in between. After the last fixes (shadow map sizes, helmet, vertical sync, update question, the game's settings files) these were run again: the benchmarks, two stress runs, the controller test, the settings after a restart and an ordinary start. The save tests came last. The 14.7 minutes of watching for flicker, the 52 places next to the game alone, the comparison with DirectX 11 and the 470, 466 and 489 menu checks are from before them (one line has left the menu since, one has another name).
 
 The tests were run in the game itself. The mod has commands for that (see [BUILDING.txt](source/BUILDING.txt)): they load levels, move the camera the same way twice, press keys, move a test controller, count and time every picture, and take pictures to compare.
 
+
+New in 1.03
+-------
+
+Remake Lost Textures. While it was made, most places were looked at three times from the same spot: without the option, with the remade texture, and with the real one out of the game of 2010 (GOG version, on the same PC). That comparison was a tool for the tests; the mod does not read the game of 2010 and has nothing of it.
+
+| Test | Result |
+| --- | --- |
+| Making the textures at the first start | Passed: 36 textures in 38 seconds while the main menu was open, none failed. Those of older test versions are removed from the cache |
+| Bookshelves, stretchers, the broken El Ammo Bandito, the sign to Downtown, the banner, trims, planks and a broken shelf in Ryan Amusements, shelves in Pauper's Drop | Passed by pictures, close to the real ones. The letters and stains are the mod's own and sit differently |
+| Dionysus Park: arch, counter ends, broken counters, door frames, wall lamps, wall machines | Passed by pictures. The moss on the counters is a little lighter and more yellow than in 2010 |
+| Cabinets, office shelves and sign frames of Inner and Outer Persephone, a stool and rubble in Pauper's Drop, a steel pillar in Fontaine Futuristics | Passed by pictures, with small differences to before. Of these, the stool and the rubble were not held next to the real texture |
+| The stairs in the Protector Trials map, the feet of the pillars, the wooden shelves in Minerva's Den | Made and put in place. The pictures show no mistake, but the light there is too low to say more |
+| The door in Inner Persephone, the suitcases, the fence posts in Dionysus Park | Made, but no picture showed them well |
+| A saved game in Dionysus Park: saved, loaded, saved again, loaded with the option off, loaded with it on, with the version before the last | Passed. The things look the same each time, and with the option off as in 1.02 |
+| All 18 levels, loaded one after the other with the option on, with the version before the last and with the final one | Passed both times |
+| Stress as in play, Vulkan: twice 3 minutes with 7 and 9 level changes, the first after the 18 levels | Passed. No crash, no fatal error of the engine. Free memory at the end 1,523 and 1,697 MB |
+| Stress with random settings, Vulkan: 3 minutes with 110 settings and 8 level changes | Passed. No crash, no fatal error of the engine. Free memory at the end 1,480 MB |
+| Stress with random settings, DirectX 11: 3 minutes with 148 settings and 4 level changes | Passed. No crash, no fatal error of the engine. Free memory at the end 888 MB |
+| The foot of the open red fridges (Ryan Amusements) | Fixed again. In 1.02 it had stayed bare gray: the mod asked the engine once where a shape keeps its materials, and asked too early |
+| Every page and line of the mod's menu again, with the new line | Passed: keyboard 496 of 496 checks, mouse 517 of 517 |
 
 New in 1.02
 -------
@@ -160,6 +181,7 @@ In the game:
 - 1.01: a number of things have the picture of something else. When the Remaster's larger pictures were made, some went to the wrong thing, often one with the same name in another package. The cabinets, shelves and sign frames of Persephone and the stools of the dressing tables show parts of something else. Their second picture, the one for the shine, is still their own and shows them in their colors, so it is used for both. In Dionysus Park the mossy versions of the door frames, fence posts and wall machinery have pictures with another layout; they get the ones of the clean version. The broken counters there were given the material of another counter and get their own back. The foot of the open red fridges had no material at all and gets that of the other fridges. The slot of the ticket machine and a broken shelf in Ryan Amusements still lie the way an older texture was laid out, which is gone from the files, so they showed pieces of a television and the black gaps between boards. The mod moves their places in the texture onto the part that fits.
 - 1.01: pictures that could not be locked, and the question whether the window is in front while there is none, ended the game.
 - 1.02: many of the Remaster's new textures have another layout than those of 2010, and the shapes that use them were changed to match. It goes wrong where a thing with a new shape wears a second texture that kept the old layout (the columns and counters of Dionysus Park, the stairs, the pillars), and where a shape was not changed although its texture was (the pipes, pillows, blanket and boards). The first ones get a copy of the material their shape was made for, with a tint. The second ones are moved onto the right part of their texture. In one window and one ceiling two parts changed places, the frame and the glass, and the things in the levels still name them in the old order.
+- 1.03: some textures of 2010 are not in the Remaster. Of 8,725 pictures 161 have no counterpart of the same name. Most of those were drawn again, larger, under another name. About twenty were replaced by something that looks different, such as a floor for the bookshelves. The mod makes these anew out of the Remaster's own textures. The average color of each one of 2010 was measured, and the recipe brings the new one to about the same.
 - 1.02: the rules that put more or less into the containers. The scripts of 2010 were rewritten as program code for the Remaster, with four mistakes. The manager calls the function that counts a rule as used instead of the one that carries it out, so nothing is ever given or taken. The rules that give ask whether something may be taken. The rules that take look at the class of the wrong thing. The wait between two gifts is worked out and not looked at. Besides, the wrong call leaves the processor's stack out of order. The original scripts are still in the Remaster's files, which is how this was found.
 
 In the mod, by these tests:
@@ -192,7 +214,7 @@ Not fixed, and why
 - **Mistakes in the levels and scripts** that players know of are still there, but for the spears, the recoil and the two texts. They sit in the game's own files, which the mod does not change.
 - **Pictures and materials the Remaster changed:** glass that is more solid than it was, very dark seaweed, posters, light that is painted into the levels. The files do not say how these looked in 2010, and the mod leaves them as they are. Players also name shadows of moving things and the lamps of turrets and security bots. In this version enemies, doors and most loose things throw shadows, and the lamps go on and off as they should, so nothing was changed there.
 - **Wrong textures that were left alone:** about 20 more materials point at themselves or have lost the picture for their shine. Setting them right made no difference that could be seen at 160 places in four levels, so they are as the game has them. The neon letters of the Pink Pearl's sign lie unused in the game's files, but the sign's shape has no part to show them on. A few broken walls, one wire and a station ceiling have parts without a material. What was tried there looked worse, or the same. Seven far buildings in the first level have none either, and the tests did not get to see them. The wires that hang out of broken signs show pieces of the sign, because their own texture is only in the files of another level, but they hang in the dark outside and could not be seen. A ceiling cable has a band of another thing's texture on it. Six broken display cases in Siren Alley have the wrong picture too; the right one is only in the files of Inner Persephone, and in the dark of that shop the difference can hardly be seen. In Minerva's Den a crack in the floor and a few water jars probably have the wrong picture, but the tests did not get to see them, so they are as the game has them. The bent railings and broken columns of Dionysus Park have a mossy picture that does not quite fit either, and there is no better one.
-- **Textures that are only in the game of 2010:** next to it, a few signs read something else in the Remaster. A hand-painted sign in Pauper's Drop said "Downtown" and says "T. Square", a banner said "Give yourself unto Her" and says "We will be reborn". The broken weapon machine looks like a whole one, and the emblem of Rapture Central Computing in Minerva's Den does not glow. The Remaster has no texture that would put these right, and those of 2010 belong to the game's makers, so they can't be in the mod.
+- **What only the game of 2010 has:** about twenty textures themselves. They belong to the game's makers and can't be in this mod. What the mod has in their place looks much like them, but is made of other textures. The emblem of Rapture Central Computing in Minerva's Den does not glow either way.
 - **Memory:** the game is a 32-bit program. It has 4 GB, whatever the PC has.
 
 

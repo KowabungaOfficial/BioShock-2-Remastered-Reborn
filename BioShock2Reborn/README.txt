@@ -1,4 +1,4 @@
-BioShock 2 Remastered Reborn 1.02
+BioShock 2 Remastered Reborn 1.03
 ================================
 
 Modern PC fixes and options for BioShock 2 Remastered (GOG).
@@ -43,7 +43,7 @@ there is a newer version
 (github.com/KowabungaOfficial/BioShock-2-Remastered-Reborn). Nothing else is
 sent. When there is one, the main menu asks once:
 
-  Update Available (1.02 -> 1.03)
+  Update Available (1.03 -> 1.04)
   Would you like to download and install the latest update?
   [Yes]  [No]  [Never Show Again]
 
@@ -54,6 +54,16 @@ sent. When there is one, the main menu asks once:
   Never Show Again  it does not look any more. The page Game and Updates turns
                     it on again
 Nothing is ever downloaded or installed without your Yes.
+
+
+LOST TEXTURES, REMADE
+---------------------
+The Remaster lacks some textures of the BioShock 2 of 2010. The mod makes them
+anew out of the Remaster's own ones, to look like those of 2010. It does so on
+your PC, once, after the first start (about 40 seconds, in the background), and
+keeps them in BioShock2Reborn\cache. You see them after the next loading. You
+do not need the game of 2010, and nothing of it is in this download. To turn
+it off: page Image Quality, Remake Lost Textures.
 
 
 SAVED GAMES

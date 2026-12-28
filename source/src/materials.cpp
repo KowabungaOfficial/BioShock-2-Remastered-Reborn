@@ -45,16 +45,36 @@ static const Fix kFix[] = {
 };
 // Things whose own material fits them, but that were given another one: they keep their own. That has to be done while the level is loaded.
 struct Skin { const char *mesh, *mat; int slot; };
-static const Skin kSkin[] = {{"Gen_BattleDebris.Gen_Counter_StraightBroken", "GAL_Flood_Aftermath.StraightCapBroken_Sha", 0}};
+static const Skin kSkin[] = {{"Gen_BattleDebris.Gen_Counter_StraightBroken", "GAL_Flood_Aftermath.StraightCapBroken_Sha", 0}, {"GEN_Stairways.stairs_open__256", "RED_Industrial.RED_Stairs_open", 0}};
+// Things that got a new shape for a new picture, but wear another material with a picture that is still laid out for the old shape, or the other way round. They get a copy of the material their shape was made for, multiplied with a color so that
+// it looks as dirty as the one they wore. mesh: * at its end stands for all that begin like this. dark: a lamp that is off. Other things that wear the same
+// material and still have the old shape keep it.
+struct Copy { const char *mesh, *mat; int slot; uint32_t tint; bool dark; };
+static const Copy kCopy[] = {
+    {"GAL_Modular_Architecture.GAL_BathColumn_Column_*", "GAL_Flood_Aftermath.ExteriorColumns_Shader", 0, 0x787460, false}, {"GAL_Modular_Architecture.GAL_BathColumn_*", "GAL_Flood_Aftermath.ExteriorColumns_Shader", 0, 0xb5c4a8, false}, {"GAL_Modular_Architecture.GAL_BathColumn_Arch_128", "GAL_Flood_Aftermath.GAL_Arch_Shader", 0, 0x839d5c, false},
+    {"GEN_OceanWindows.Oceanwindow_*", "GEN_OceanWindows.window_dirty", 0, 0xfff0d8, false}, {"GEN_Counter.Counter_90_Endcap", "GAL_Flood_Aftermath.StraightCapBroken_Sha", 0, 0xeaca72, false},
+    {"GEN_LightFixtures.Light_Wall_02*", "GEN_LightFixtures.Light_Ceiling_Dirty_Off", 0, 0xb8b7b1, true}, {"GEN_LightFixtures.Light_Wall_02*", "GEN_LightFixtures.Light_ceiling_dirty", 0, 0xb8b7b1, false},
+    {"GAL_Theater.GAL_Theater_concesion_divider", "GAL_Theater.concesion_dirty_trans", 1, 0xb0a890, false},      // the glass of the stands in the theater: it took its transparency from a color
+    {"GUL_Architecture.GUL_SteelPillar_Straight", "ABY_GilLab.ABY_steel_pillar_S", 0, 0xfffff0, false},
+};
+// Shapes of which two parts changed places: what a thing wears on the second belongs on the first (the glass and the frame of a window).
+struct Turn { const char* mesh; int first, second; };
+static const Turn kTurn[] = {{"GEN_OceanWindows.Oceanwindow_256_corner_halfdome", 0, 1}, {"WEL_main.WEL_mceiling07", 0, 1}};
 // Parts of things with no material at all: they get the one of the same part in a sister of the thing.
 struct Part { const char *mesh, *mat; int slot; };
 static const Part kPart[] = {{"Res_Decor.Fridge_Red_Opened", "Res_Decor.Fridge_Diffuse_shader", 1}};
 // Shapes that still lie on an old picture which the remaster does not have any more, and that were given a picture in which the parts lie elsewhere. Their points in the picture are moved onto the part of it that shows what belongs there:
 // all points from first to last as one piece onto the middle of the place, or each piece of the shape for itself to somewhere in the place. points: how many the shape has, so that another one of the same name is left alone.
-struct Lay { const char* mesh; int points, first, last; bool whole; float size, place[4]; };
+// fits: a material that fits the shape as it is. When a thing of the level wears that, the shape is put back.
+struct Lay { const char* mesh; int points, first, last; bool whole; float size, place[4]; const char* fits = nullptr; };
 static const Lay kLay[] = {
     {"Ryan.Key_Slot", 121, 0, 71, true, 1.09f, {.2f, .7844f, .2f, .7844f}},      // the ring of the ticket machine in Ryan Amusements: it lay on the two knobs of the television, now on the round frame of its screen
     {"Rec_Stores.Shelving_justshelf_single_broken", 366, 0, 365, false, .62f, {.05f, .365f, .38f, .955f}},      // the broken shelf there: the gaps between the boards were black bars across it, now it has the large board that whole shelves have
+    // Siren Alley: the yellow pipes were half turquoise, with black gaps; all of it goes onto the yellow paint, like the pipes next to them. In Fontaine Futuristics the same pipes wear something that fits
+    {"RED_Industrial.Pipe__512", 695, 0, 694, false, .8f, {.01f, .235f, .775f, .985f}, "GEN_Pipes.Pipe_shader"}, {"RED_Industrial.Pipe__256", 259, 0, 258, false, .8f, {.01f, .235f, .775f, .985f}, "GEN_Pipes.Pipe_shader"}, {"RED_Industrial.Pipe__128", 301, 0, 300, false, .8f, {.01f, .235f, .775f, .985f}, "GEN_Pipes.Pipe_shader"}, {"RED_Industrial.Pipe_90d", 162, 0, 161, false, .8f, {.01f, .235f, .775f, .985f}, "GEN_Pipes.Pipe_shader"},
+    {"Gen_BattleDebris.Pillow00", 78, 0, 77, true, .44f, {.012f, .002f, .312f, .25f}},      // pillows in Siren Alley and the Atlantic Express: they lay on the bottoms of two sacks and the black between them
+    {"GEN_Damage_Debris.debrisPile_singlepiece", 50, 0, 49, true, .8f, {.118f, .57f, .19f, .95f}},      // loose pieces of wood: they lay on the edge of a stone
+    {"MIS_assets.MIS_LeanTo_Pillow", 56, 0, 55, true, 1.25f, {.67f, .01f, .99f, .45f}}, {"MIS_assets.MIS_LeanTo_Blanket", 35, 0, 34, true, .88f, {.1f, .16f, .53f, .5f}},      // the beds the Little Sister's followers made: half a stain, and half a blanket with half a pillow
 };
 static const int kFixes = sizeof kFix / sizeof *kFix;
 // Done: one place in a material that holds something else now.
@@ -63,6 +83,16 @@ static void Put(const Done& d, bool on) { uint32_t& p = d.m->At<uint32_t>(d.off)
 // Once after new materials were loaded, and when the switch was used: all materials and pictures are gone through a single time.
 static std::string Low(std::string s) { for (char& c : s) c = (char)tolower(c); return s; }
 static const char* Last(const char* p) { const char* d = strrchr(p, '.'); return d ? d + 1 : p; }
+// The copies of the level that is being loaded. The game makes them with the same call with which it copies a material itself. They hold the picture of the one they were made of, and go away with the level like all its things.
+static std::map<std::pair<UObj*, const Copy*>, UObj*> s_copies; static int s_worn = 0, s_made = 0, s_turned = 0; static std::unordered_map<UObj*, int> s_seen;
+static UObj* Copied(UObj* base, const Copy& c) {
+    UObj*& have = s_copies[{base, &c}]; if (have) return have; if (!base || !IsMat(base)) return nullptr;
+    UObj* m = ((UObj* (__cdecl*)(UObj*, UObj*, uint32_t, uint32_t, uint32_t, uint32_t, UObj*, void*, void*))G(A::MakeObject))(ObjClass(base), base->At<UObj*>(0x1c), 0, 0, 4, 0, base, GV<void*>(A::ErrorOut), nullptr); if (!m) return nullptr;
+    int drawn = 0; for (int i = 0; i < 6; ++i) { UObj*& d = m->At<UObj*>(A::DeviceBind + 4 * i); drawn += d != nullptr; d = nullptr; }      // its drawing form is made anew
+    static const Field col = FieldIn("Shader", "DiffuseColor"), glow = FieldIn("Shader", "EmissiveBrightness"); if (col.ok()) m->At<uint32_t>(col.off) = c.tint | 0xff000000; if (c.dark && glow.ok()) m->At<float>(glow.off) = 0;
+    ++s_made; if (drawn) Log("%s had been drawn before it was copied", Path(base).c_str()); return have = m; }
+static bool Like(const char* pattern, const std::string& path) { const size_t n = strlen(pattern); return n && pattern[n - 1] == '*' ? !_strnicmp(pattern, path.c_str(), n - 1) : Same(path, pattern); }
+struct Was { const Lay* l; std::vector<uint32_t> uv; }; static std::unordered_map<UObj*, Was> s_was;      // how the points of a shape lay before, for as long as the level is loaded
 static void Pass() {
     static std::unordered_map<std::string, int> want; if (want.empty()) { for (auto& f : kFix) { want[Low(Last(f.mat))] |= 1; if (*f.pic != '#') want[Low(Last(f.pic))] |= 2; } }
     static int at[kFixes]; static bool known = false; if (!known) { if (FieldIn("Shader", "Diffuse").off < 0) return; known = true; for (int i = 0; i < kFixes; ++i) at[i] = FieldIn("Shader", kFix[i].slot).off; }
@@ -74,16 +104,17 @@ static void Pass() {
     for (int i = 0; i < kFixes; ++i) { const Fix& f = kFix[i]; auto ms = mats.find(Low(f.mat)); if (ms == mats.end() || at[i] < 0) continue; const bool color = *f.pic == '#'; auto ps = pics.find(Low(f.pic)); if (!color && ps == pics.end()) continue;
         for (UObj* m : ms->second) { bool have = false; for (auto& d : s_done) have |= d.fix == i && d.m == m; if (have) continue; Done d = {m, i, at[i], m->At<uint32_t>(at[i]), 0, ""};
             if (color) d.now = strtoul(f.pic + 1, nullptr, 16) | (d.was & 0xff000000); else { UObj* pic = ps->second[0]; for (UObj* p : ps->second) if (Top(p) == Top(m)) pic = p; d.now = (uint32_t)pic; if (d.was) d.wasPath = Path((UObj*)d.was); } if (d.was != d.now) s_done.push_back(d); } }
-    int k = 0; for (auto& d : s_done) { const bool on = s_on && !s_off[d.fix]; Put(d, on); k += on; } QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&fq); if (k || s_parts) Log("Wrong textures set right here: %d, parts without one: %d (%.1f ms)", k, s_parts, (t1.QuadPart - t0.QuadPart) * 1000. / fq.QuadPart); }
+    s_copies.clear(); s_seen.clear(); s_was.clear(); if (s_turned) { Log("Things with the material of one part on another: %d", s_turned); s_turned = 0; } int k = 0; for (auto& d : s_done) { const bool on = s_on && !s_off[d.fix]; Put(d, on); k += on; } QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&fq); if (k || s_parts || s_worn) Log("Wrong textures set right here: %d, parts without one: %d, things that got a copy: %d of %d (%.1f ms)", k, s_parts, s_worn, s_made, (t1.QuadPart - t0.QuadPart) * 1000. / fq.QuadPart); }
 static void (__fastcall* o_ShaderLoaded)(UObj*); static void __fastcall Hk_ShaderLoaded(UObj* m) { o_ShaderLoaded(m); InterlockedExchange(&s_new, 1); }
 static float FromHalf(uint16_t h) { const int e = h >> 10 & 31, m = h & 1023; const float v = e ? ldexpf((float)(m + 1024), e - 25) : ldexpf((float)m, -24); return h >> 15 ? -v : v; }
 static uint16_t ToHalf(float v) { const uint16_t s = v < 0 ? 0x8000 : 0; v = fabsf(v); if (v < 6.104e-5f) return s | (uint16_t)lrintf(v * 16777216.f); int e; const float m = frexpf(v, &e); int k = (int)lrintf(m * 2048.f) - 1024; e += 14; if (k > 1023) { k = 0; ++e; } return e > 30 ? s | 0x7bff : s | (uint16_t)(e << 10 | k); }
 // A shape: +160 its lists of places in the picture (2C each: +18 the points, two halves each, +20 how many), +190 its corners, three to a triangle, +198 how many.
-static int s_laid = 0;
+static int s_laid = 0; 
 static bool Readable(const void* p, size_t n) { MEMORY_BASIC_INFORMATION i; return p && VirtualQuery(p, &i, sizeof i) && i.State == MEM_COMMIT && !(i.Protect & (PAGE_NOACCESS | PAGE_GUARD)) && (const uint8_t*)p + n <= (const uint8_t*)i.BaseAddress + i.RegionSize; }
 static void LayOut(UObj* m, const Lay& l) {
     uint8_t* list = m->At<uint8_t*>(0x160); if (m->At<int>(0x164) < 1 || !Readable(list, 0x2c)) return; uint16_t* uv = *(uint16_t**)(list + 0x18); const int n = *(int*)(list + 0x20); const uint16_t* ix = m->At<uint16_t*>(0x190); const int c = m->At<int>(0x198);
     if (n != l.points || c < 3 || c % 3 || c > 60000 || !Readable(uv, n * 4) || !Readable(ix, c * 2)) { Log("%s is not the shape that is known (%d points, %d corners)", l.mesh, n, c); return; } for (int i = 0; i < c; ++i) if (ix[i] >= n) return;
+    if (l.fits) s_was[m] = {&l, std::vector<uint32_t>((uint32_t*)uv, (uint32_t*)uv + n)};
     std::vector<int> p(n); for (int i = 0; i < n; ++i) p[i] = l.whole ? l.first : i; auto root = [&](int a) { while (p[a] != a) a = p[a] = p[p[a]]; return a; };
     if (!l.whole) { for (int i = 0; i < c; i += 3) { p[root(ix[i])] = root(ix[i + 1]); p[root(ix[i + 1])] = root(ix[i + 2]); } std::unordered_map<uint32_t, int> at; for (int i = 0; i < n; ++i) { auto r = at.insert({*(uint32_t*)(uv + i * 2), i}); if (!r.second) p[root(i)] = root(r.first->second); } }
     std::map<int, std::vector<int>> pieces; for (int i = l.first; i <= l.last && i < n; ++i) pieces[root(i)].push_back(i); int k = 0; const float w[2] = {l.place[2] - l.place[0], l.place[3] - l.place[1]};
@@ -91,16 +122,38 @@ static void LayOut(UObj* m, const Lay& l) {
         float s = l.size; if (!l.whole) for (int j = 0; j < 2; ++j) if (hi[j] - lo[j] > 1e-5f) s = std::min(s, w[j] / (hi[j] - lo[j])); const float part[2] = {l.whole ? .5f : fmodf(k * .618f, 1.f), l.whole ? .5f : fmodf(k * .414f, 1.f)};
         for (int i : e.second) for (int j = 0; j < 2; ++j) { uint16_t& h = uv[i * 2 + j]; h = ToHalf(l.place[j] + (w[j] - (hi[j] - lo[j]) * s) * part[j] + (FromHalf(h) - lo[j]) * s); } ++k; }
     ++s_laid; Log("%s: %d pieces laid onto the right part of the picture", l.mesh, k); }
+static void PutBack(UObj* m, UObj* wears) {
+    auto w = s_was.find(m); if (w == s_was.end() || !wears || !Same(Path(wears), w->second.l->fits) || !Same(Path(m), w->second.l->mesh)) return; uint8_t* list = m->At<uint8_t*>(0x160); const std::vector<uint32_t>& uv = w->second.uv;
+    if (m->At<int>(0x164) > 0 && Readable(list, 0x2c) && *(int*)(list + 0x20) == (int)uv.size() && Readable(*(void**)(list + 0x18), uv.size() * 4)) { memcpy(*(void**)(list + 0x18), uv.data(), uv.size() * 4); Log("%s is worn with something that fits it: put back", w->second.l->mesh); } s_was.erase(w); }
 static void (__fastcall* o_MeshLoaded)(UObj*);
 static void __fastcall Hk_MeshLoaded(UObj* m) {
-    if (g_cfg.fixMaterials) { static std::unordered_map<std::string, int> names; if (names.empty()) { for (auto& p : kPart) names[Low(Last(p.mesh))] = 1; for (auto& l : kLay) names[Low(Last(l.mesh))] = 1; } if (names.count(Low(ObjName(m)))) { const std::string path = Path(m); for (auto& l : kLay) if (Same(path, l.mesh)) LayOut(m, l); static const Field q = FieldIn("StaticMesh", "Materials"); for (auto& p : kPart) if (q.ok() && Same(path, p.mesh)) if (UObj* t = Find(p.mat, "Shader", m)) { Arr& l = m->At<Arr>(q.off); for (int i = 0; i < l.n && i < 8; ++i) if (p.slot < 0 || p.slot == i) { UObj*& a = *(UObj**)(l.p + i * 12); if (!a) { a = t; ++s_parts; } } } } }
+    if (g_cfg.fixMaterials) { static std::unordered_map<std::string, int> names; if (names.empty()) { for (auto& p : kPart) names[Low(Last(p.mesh))] = 1; for (auto& l : kLay) names[Low(Last(l.mesh))] = 1; } static const Field q = FieldIn("StaticMesh", "Materials");
+        if (names.count(Low(ObjName(m)))) { const std::string path = Path(m); for (auto& l : kLay) if (Same(path, l.mesh)) LayOut(m, l); for (auto& p : kPart) if (q.ok() && Same(path, p.mesh)) if (UObj* t = Find(p.mat, "Shader", m)) { Arr& l = m->At<Arr>(q.off); for (int i = 0; i < l.n && i < 8; ++i) if (p.slot < 0 || p.slot == i) { UObj*& a = *(UObj**)(l.p + i * 12); if (!a) { a = t; ++s_parts; } } } } }
     o_MeshLoaded(m); }
+// What a thing wears, l: its own list. Most things wear nothing of their own or something that is right, so the names are looked at once for each material.
+static std::map<std::string, int> s_who;      // tests: what kinds of things these are
+// A saved game keeps what a thing of the level wears when it is not what the level's file says, and the copies are not in any file. So for as long as the game writes one, everything wears what it came with. A copy knows what it stands for
+// and keeps it in memory: it points at it as the material that would be used if it could not be drawn itself.
+static std::unordered_map<UObj*, UObj*> s_stands; static Field Instead() { static const Field f = FieldIn("Material", "DefaultMaterial"); return f; }
+static int (__cdecl* o_Save)(void*, void*, void*, void*, void*, void*, void*, void*);
+static int __cdecl Hk_Save(void* a, void* b, void* c, void* d, void* e, void* f, void* g, void* h) {
+    std::vector<std::pair<UObj**, UObj*>> back; if (!s_stands.empty()) { int n = 0; UObj** o = Objects(&n); static const Field sk = FieldIn("Actor", "Skins"); UObj* act = ClassOf("StaticMeshActor"); std::unordered_map<UObj*, UObj*> live;
+        for (int i = 0; o && i < n; ++i) if (o[i]) { auto s = s_stands.find(o[i]); if (s != s_stands.end() && IsMat(o[i]) && o[i]->At<UObj*>(Instead().off) == s->second) live.insert(*s); } s_stands.swap(live);      // (the ones of a level that is gone are gone too)
+        if (sk.ok() && act && !s_stands.empty()) for (int i = 0; i < n; ++i) if (o[i] && ObjClass(o[i]) == act) { Arr& l = o[i]->At<Arr>(sk.off); for (int j = 0; j < l.n && j < 8; ++j) { UObj*& w = ((UObj**)l.p)[j]; auto s = w ? s_stands.find(w) : s_stands.end(); if (s != s_stands.end()) { back.push_back({&w, w}); w = s->second; } } } }
+    const int r = o_Save(a, b, c, d, e, f, g, h); for (auto& q : back) *q.first = q.second; if (!back.empty()) Log("A saved game is written: %zu things wore what they came with", back.size()); return r; }
+static void Worn(UObj* m, Arr& l, UObj* a) {
+    UObj** w = (UObj**)l.p; static const Field q = FieldIn("StaticMesh", "Materials"); if (!q.ok()) return; Arr& own = m->At<Arr>(q.off);
+    if (l.n >= 2 && !w[0] && w[1]) { const std::string p = Path(m); for (auto& t : kTurn) if (t.second < l.n && w[t.second] && !w[t.first] && Same(p, t.mesh)) { std::swap(w[t.first], w[t.second]); ++s_turned; } }
+    for (int i = 0; i < l.n && i < 4 && i < own.n; ++i) if (w[i]) {
+        auto s = s_seen.insert({w[i], 0}); if (s.second) { const std::string p = Path(w[i]); for (auto& c : kCopy) if (Same(p, c.mat)) s.first->second = 1; } if (!s.first->second) continue;
+        const std::string p = Path(m), n = Path(w[i]); for (auto& c : kCopy) if (c.slot == i && Same(n, c.mat) && Like(c.mesh, p)) if (UObj* t = Instead().ok() ? Copied(*(UObj**)(own.p + i * 12), c) : nullptr) { s_stands[t] = w[i]; t->At<UObj*>(Instead().off) = w[i]; w[i] = t; ++s_worn; if (g_cfg.dbgLog && a) ++s_who[ObjName(ObjClass(a))]; break; } } }
 static int s_actors = 0; static void (__fastcall* o_ActorLoaded)(UObj*);
 static void __fastcall Hk_ActorLoaded(UObj* a) {
-    if (g_cfg.fixMaterials) { static Field sm = {-1, 0, 0}, sk = {-1, 0, 0}; static int left = 200; if ((!sm.ok() || !sk.ok()) && left > 0) { --left; sm = FieldIn("Actor", "StaticMesh"); sk = FieldIn("Actor", "Skins"); if (sm.ok()) Log("Things are looked at while they are loaded: %x %x (%d)", sm.off, sk.off, left); } UObj* m = sm.ok() && sk.ok() ? a->At<UObj*>(sm.off) : nullptr; ++s_actors; if (m) { Arr& l = a->At<Arr>(sk.off); if (l.n > 0) for (auto& k : kSkin) if (k.slot < l.n) { UObj*& s = ((UObj**)l.p)[k.slot]; if (s && Same(ObjName(m), Last(k.mesh)) && Same(Path(m), k.mesh) && Same(Path(s), k.mat)) { s = nullptr; ++s_parts; } } } }
+    if (g_cfg.fixMaterials) { static Field sm = {-1, 0, 0}, sk = {-1, 0, 0}; static int left = 200; if ((!sm.ok() || !sk.ok()) && left > 0) { --left; sm = FieldIn("Actor", "StaticMesh"); sk = FieldIn("Actor", "Skins"); if (sm.ok()) Log("Things are looked at while they are loaded: %x %x (%d)", sm.off, sk.off, left); } UObj* m = sm.ok() && sk.ok() ? a->At<UObj*>(sm.off) : nullptr; ++s_actors; if (m) { Arr& l = a->At<Arr>(sk.off); if (l.n > 0) for (auto& k : kSkin) if (k.slot < l.n) { UObj*& s = ((UObj**)l.p)[k.slot]; if (s && Same(ObjName(m), Last(k.mesh)) && Same(Path(m), k.mesh) && Same(Path(s), k.mat)) { s = nullptr; ++s_parts; } }
+            if (l.n > 0) { Worn(m, l, a); if (!s_was.empty()) PutBack(m, ((UObj**)l.p)[0]); } } }
     o_ActorLoaded(a); }
-void MaterialsTick() { const bool on = g_cfg.fixMaterials != 0; if (on == s_on && !s_new) return; s_on = on; InterlockedExchange(&s_new, 0); Pass(); s_parts = 0; }
-void MaterialsEarly() { GameCodeHook(G(A::DeviceMaterial), (void*)&Hk_Dev, (void**)&o_Dev, "the drawing form of a material"); GameCodeHook(G(A::ShaderLoaded), (void*)&Hk_ShaderLoaded, (void**)&o_ShaderLoaded, "a material was loaded"); GameCodeHook(G(A::MeshLoaded), (void*)&Hk_MeshLoaded, (void**)&o_MeshLoaded, "a shape was loaded"); GameCodeHook(G(A::ActorLoaded), (void*)&Hk_ActorLoaded, (void**)&o_ActorLoaded, "a thing was loaded"); }
+void MaterialsTick() { const bool on = g_cfg.fixMaterials != 0; if (on == s_on && !s_new) return; s_on = on; InterlockedExchange(&s_new, 0); Pass(); s_parts = s_worn = s_made = 0; for (auto& w : s_who) Log("  %s: %d", w.first.c_str(), w.second); s_who.clear(); }
+void MaterialsEarly() { GameCodeHook(G(A::SavePackage), (void*)&Hk_Save, (void**)&o_Save, "a saved game is written"); GameCodeHook(G(A::DeviceMaterial), (void*)&Hk_Dev, (void**)&o_Dev, "the drawing form of a material"); GameCodeHook(G(A::ShaderLoaded), (void*)&Hk_ShaderLoaded, (void**)&o_ShaderLoaded, "a material was loaded"); GameCodeHook(G(A::MeshLoaded), (void*)&Hk_MeshLoaded, (void**)&o_MeshLoaded, "a shape was loaded"); GameCodeHook(G(A::ActorLoaded), (void*)&Hk_ActorLoaded, (void**)&o_ActorLoaded, "a thing was loaded"); }
 static void Like(UObj* m, UObj* t) {
     for (auto n : kSlots) { const Field q = FieldIn("Shader", n); if (q.ok()) m->At<UObj*>(q.off) = t->At<UObj*>(q.off); } for (auto n : kMasks) { const Field q = FieldIn("Shader", n); if (q.ok()) m->At<Mask>(q.off) = t->At<Mask>(q.off); }
     for (auto n : kNums) { const Field q = FieldIn("Shader", n); if (q.ok()) m->At<float>(q.off) = t->At<float>(q.off); } for (auto n : kColors) { const Field q = FieldIn("Shader", n); if (q.ok()) m->At<uint32_t>(q.off) = t->At<uint32_t>(q.off); } for (auto n : kBools) { const Field q = FieldIn("Shader", n); if (q.ok()) { uint32_t& v = m->At<uint32_t>(q.off); v = (v & ~q.mask) | (t->At<uint32_t>(q.off) & q.mask); } } }

@@ -28,7 +28,8 @@ constexpr unsigned CfgGet = 0x10910b60, CfgSet = 0x109194b0, CfgFlush = 0x1090f2
 constexpr unsigned Free = 0x10937810, Realloc = 0x1093f230;
 // ---- crashes: the level's list as the sound reads it, "is the window in front" in three places, a picture to be written, the end on purpose
 constexpr unsigned AddCam = 0x109b81d0, SpearHit = 0x10d948f0, Blow = 0x10d8e150, SpearTouch = 0x10d95900;      // visual.cpp: an animation for the view; a spear hits; its damage; a speared body touches something
-constexpr unsigned DeviceMaterial = 0x10f76a10, ShaderLoaded = 0x10a7b9b0, MeshLoaded = 0x109d0e90, ActorLoaded = 0x109a2300, TlsIndex = 0x123ab498;      // materials.cpp: the drawing form of a material, made once and kept in the material
+constexpr unsigned DeviceMaterial = 0x10f76a10, ShaderLoaded = 0x10a7b9b0, MeshLoaded = 0x109d0e90, ActorLoaded = 0x109a2300, MakeObject = 0x10fa9d00, SavePackage = 0x10fa60e0, ErrorOut = 0x11e54fe0, TlsIndex = 0x123ab498;      // materials.cpp: the drawing form of a material, made once and kept in the material
+constexpr unsigned LootFill = 0x10d5db00, LootGive = 0x10d5dc60, LootTake = 0x10d5dbe0, LootAmmo = 0x10d5c4c0;      // loot.cpp: a container is filled; what the rules that give and that take have at the same place of their tables
 constexpr int DeviceBind = 0x84, DrawSlot = 0x104;      // in a material: its drawing forms; in a thread's own data: which of them that thread uses
 constexpr int SpearWaits = 0x590, SpearHas = 0x598;      // in a spear: who listens for the wall; who hangs on it
 constexpr unsigned HeardList = 0x11037394, FocusFilm = 0x10c3de9a, FocusTurn = 0x10c5d70b, FocusPause = 0x10c5da4d, Lock2D = 0x11010c50, Unlock2D = 0x11011180, Fatal[2] = {0x10f8c649, 0x10f8c6c7};

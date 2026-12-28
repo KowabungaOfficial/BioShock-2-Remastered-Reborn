@@ -74,6 +74,10 @@ The ticket machine and a broken shelf in Ryan Amusements, the same way:
 
 ![The slot of the ticket machine lies on pieces of a television's knobs and front in the game and on a round frame with the mod; the shelf has black bars across its boards in the game and plain wood with the mod](images/textures3.jpg)
 
+Round windows in Outer Persephone and Fontaine Futuristics, pipes in Siren Alley and a glass ceiling in the Atlantic Express (Protector Trials), the same way:
+
+![The first two windows have frames of glass and panes of rock or gray in the game, and dark frames with clear panes with the mod; the pipes are half turquoise and half yellow in the game and yellow with the mod; the ceiling's glass has torn stripes for bars in the game and dark arches with the mod](images/textures4.jpg)
+
 
 Fixes
 -------
@@ -82,15 +86,19 @@ Fixes
 - **Crashes in fights:** when a level's list of things grows (enemies, bodies, shots), the game moves it and gives the old piece of memory back, while the sound engine may still be reading it. That is the sudden crash many players have in combat. The old piece now stays until nobody reads it. No limit on processor cores and no hex edit is needed.
 - **Other crashes:** places in the game's code that can end it are guarded: pictures that are used after a change of the resolution has removed them, memory that is given back twice, films without a place to draw to, a question to the graphics card that was never asked, and the question whether the window is in front while there is no window. When the engine wants to end the game over one of its own checks, the mod writes the reason into its log and the game goes on.
 - **Spears pin bodies to walls again.** The game asks whether a spear has killed before it has worked out the damage, so nobody ever hung there in the Remaster. The question is now asked again when the damage is done. The bodies stay where they hang in a saved game, too.
+- **Loot follows your needs again.** In 2010 the containers held a little more of what you were short of (first aid kits, EVE hypos, ammunition) and a little less of what you had plenty of. The Remaster still works out what you need, but then calls the wrong function and changes nothing. Now it does what the script of 2010 did, with the chances, amounts and waiting times that are still in the game. A switch turns it off (Loot Follows Your Needs, on the Game and Updates page).
 - **Recoil:** your own shots and blows did not move the view, because the animations for that are missing in the Remaster's files. Now each weapon has a kick of its own, from 0.4 degrees for the machine gun to 2.5 for the shotgun, with a slider for the strength.
 - **Two wrong texts** in the English version: an audio diary in Dionysus Park had the title of another one and is called "The Voice of the Self" again, and the gene tonic Walking Inferno no longer calls itself a plasmid.
 - **Things with the wrong texture:** the Remaster gave a number of things the picture of something else, whose parts do not fit their shape. With the mod they use the right one, and it always comes out of the game's own files:
     - Inner Persephone and Outer Persephone: the frames of the big signs and the shelves in the offices, and in Inner Persephone the metal cabinets you search.
-    - Dionysus Park: the door frames, the fence posts, the broken counters of the bars, and the switch boxes and pipes on the walls.
+    - Outer Persephone, Fontaine Futuristics and Minerva's Den: the round corners of the big windows, where the frame was glass and the glass was something else. The glass ceiling in the Atlantic Express map of the Protector Trials had the same mistake.
+    - Dionysus Park: more than 700 columns, arches, windows and wall lamps, the ends of the counters, the glass of the stands in the theater, the door frames, the fence posts, the broken counters of the bars, and the switch boxes and pipes on the walls.
+    - Siren Alley: the yellow pipes, which were half turquoise with black gaps, the pillows, and the open stairs in its Protector Trials map.
     - Pauper's Drop: the stools at the dressing tables.
-    - Ryan Amusements: the slot of the ticket machine at the entrance, a broken wooden shelf, and the foot of the open red fridges, which was bare gray.
+    - Ryan Amusements: the slot of the ticket machine at the entrance, a broken wooden shelf, a blanket and pillows, and the foot of the open red fridges, which was bare gray.
+    - Fontaine Futuristics: seven steel pillars. In several levels: loose boards that lie around.
 
-    The cabinets, shelves, stools and sign frames use the picture the game has for their shine, which still shows them right, so the colors may not be exactly those of 2010. In Dionysus Park the mod uses the clean version of each thing, most of them with a tint, because the right mossy version is not in the game. The slot and the broken shelf were made for older textures that the Remaster does not have any more. They are laid onto the part of a newer one that shows the same: the round frame of a television and the wood of the whole shelves. No texture is added or changed. One switch (Fix Wrong Textures) turns it off.
+    The cabinets, shelves, stools and sign frames use the picture the game has for their shine, which still shows them right, so the colors may not be exactly those of 2010. In Dionysus Park the mod uses the clean version of each thing, most of them with a tint that makes it as dark as the mossy one, because the right mossy version is not in the Remaster. The slot, the shelf, the pipes, pillows, blanket and boards were made for older textures that the Remaster does not have any more. They are laid onto the part of the newer one that shows the same. Which texture belongs where was looked up in the game of 2010, but nothing of that game is in the mod: no texture is added or changed. Saved games are written as without the mod. One switch (Fix Wrong Textures) turns it off.
 - **Brightness** changed the colors of the whole desktop and left them changed. Now only the game's own picture gets brighter or darker.
 - **Blurred text:** every letter was one small picture, stretched to the size of the screen. Now each letter is drawn at the size it is shown at.
 - **Stuttering camera:** steps, swings and blows moved the view 30 times a second at any frame rate. Now they move with every picture.
@@ -119,7 +127,7 @@ In the game: Options, then Reborn Options, in the main menu or the pause menu.
 | Camera and Interface | Field of view, weapon field of view, cutscene lock, look centering, idle animations, head bob, weapon sway, camera shake, recoil and its strength, interface at the sides and its size |
 | Controller | Button prompts, button layout, swap A and B, look speeds, response curve, dead zones, vibration, aim assist, raw mouse |
 | Gyro Aiming | When, sensitivity, space, slower with a narrow view, smoothing, calibrate now |
-| Game and Updates | Startup movies, quick start, save backups, smooth camera animations, spears that pin bodies, look for updates |
+| Game and Updates | Startup movies, quick start, save backups, smooth camera animations, spears that pin bodies, loot that follows your needs, look for updates |
 
 
 Good to know

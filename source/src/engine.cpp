@@ -63,7 +63,7 @@ static void __fastcall Hk_TurnBare(void* loop) {
     const DWORD t = GetTickCount(); if (t - g_lastTurn > 500) g_turnsSince = 0; else ++g_turnsSince; g_lastTurn = t; o_Turn(loop); }
 void EngineBare() { GameCodeHook(G(A::MainLoop), (void*)&Hk_TurnBare, (void**)&o_Turn, "the main loop"); }
 void EngineEarly() {
-    GameCfgEarly(); CrashesEarly(); VisualEarly(); { void MaterialsEarly(); MaterialsEarly(); } GfxEngine(); DisplayEarly(); CameraEarly(); MenuEarly(); UiEarly(); EffectsEarly(); ApplyEarly(); InputEarly(); TextEarly();
+    GameCfgEarly(); CrashesEarly(); VisualEarly(); { void MaterialsEarly(); MaterialsEarly(); void LootEarly(); LootEarly(); } GfxEngine(); DisplayEarly(); CameraEarly(); MenuEarly(); UiEarly(); EffectsEarly(); ApplyEarly(); InputEarly(); TextEarly();
     GameCodeHook(G(A::MainLoop), (void*)&Hk_Turn, (void**)&o_Turn, "the main loop");
 }
 

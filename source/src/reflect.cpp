@@ -12,6 +12,7 @@ UObj* SuperOf(UObj* c) { return c ? c->At<UObj*>(F_SUPER) : nullptr; }
 bool IsA(UObj* o, const char* cls) { UObj* w = ClassOf(cls); if (!w) return false; for (UObj* c = ObjClass(o); c; c = SuperOf(c)) if (c == w) return true; return false; }
 static bool IsProp(UObj* p) { const std::string c = ObjName(ObjClass(p)); return c.size() > 8 && c.compare(c.size() - 8, 8, "Property") == 0; }
 UObj* FieldOf(UObj* cls, const char* name) { for (UObj* c = cls; c; c = SuperOf(c)) for (UObj* p = c->At<UObj*>(S_CHILD); p; p = p->At<UObj*>(F_NEXT)) if (!_stricmp(ObjName(p).c_str(), name) && IsProp(p)) return p; return nullptr; }
+int PropOffset(UObj* p) { return p->At<int>(P_OFF); }
 Field FieldIn(const char* cls, const char* name) {
     static std::map<std::string, Field> s; const std::string k = std::string(cls) + "." + name; auto i = s.find(k); if (i != s.end()) return i->second;
     Field f = {-1, 0, 0}; UObj* c = ClassOf(cls); if (!c) return f; UObj* p = FieldOf(c, name); if (p) { f.off = p->At<int>(P_OFF); f.size = p->At<int>(P_SIZE); if (ObjName(ObjClass(p)) == "BoolProperty") f.mask = p->At<uint32_t>(P_SUB); } else Log("No field %s", k.c_str()); s[k] = f; return f; }

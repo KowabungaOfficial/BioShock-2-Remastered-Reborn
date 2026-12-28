@@ -172,7 +172,7 @@ static bool LightCone() {      // a beam of light: a mesh whose sides fade with 
 int g_seen[20];      // for tests: how often each effect was drawn. fog outside, fog inside, beams, sea rays, other cones, light meter, tone curve, distortion, soft particles, blur by distance, double picture, grey or night picture, radial blur, shadow tests, mirror passes
 static void Seen() {
     extern bool FogIsIndoor(const float*); extern int BeamKind(); ShaderInfo* p = g_b.ps; if (p && p->fogT >= 0 && g_b.pscb && g_b.pscb->copy) { const float* t = (const float*)(g_b.pscb->copy + p->fogT); if (t[2] != 0 && t[0] != 0) ++g_seen[FogIsIndoor(t) ? 1 : 0]; }
-    if (!p) return; const int k = BeamKind(); if (k == 3) ++g_seen[17]; else if (k) ++g_seen[1 + k]; else if (LightCone()) ++g_seen[4]; if (p->kind == SK_TONEMAP) { if (p->tK >= 0) ++g_seen[5]; if (p->tLut >= 0) ++g_seen[6]; } if (p->distort >= 0) ++g_seen[7]; if (p->softFade >= 0) ++g_seen[8]; if (p->post == PK_DOF) ++g_seen[9]; if (p->post == PK_DOUBLE) ++g_seen[10]; if (p->post == PK_DESAT || p->post == PK_NIGHT) ++g_seen[11]; if (p->post == PK_RADIAL) ++g_seen[12]; if (p->kind == SK_SHADOWTEST) ++g_seen[13]; if (g_b.rt0 && g_b.rt0->role == TR_SUB) ++g_seen[14]; }
+    if (!p) return; const int k = BeamKind(); if (k == 3) ++g_seen[17]; else if (k) ++g_seen[1 + k]; else if (LightCone()) ++g_seen[4]; if (p->kind == SK_TONEMAP) { if (p->tK >= 0) ++g_seen[5]; if (p->tLut >= 0) ++g_seen[6]; } if (p->distort >= 0) ++g_seen[7]; if (p->softFade >= 0) ++g_seen[8]; if (p->post == PK_DOF) ++g_seen[9]; if (p->post == PK_DOUBLE) ++g_seen[10]; if (p->post == PK_DESAT || p->post == PK_NIGHT) ++g_seen[11]; if (p->post == PK_RADIAL) ++g_seen[12]; if (p->kind == SK_SHADOWTEST) ++g_seen[13]; if (g_b.rt0 && g_b.rt0->role == TR_SUB) ++g_seen[14]; if (p->water && g_b.rt0 && g_b.rt0->role == TR_HDR) ++g_seen[18]; }
 static bool Switches(Ctx* c) {      // false: this draw is what a switch turns off
     ShaderInfo *v = g_b.vs, *p = g_b.ps; const Settings& q = g_cfg; if (q.dbgRemote) Seen();
     if (p && p->post) { switch (p->post) { case PK_DOF: if (!q.dof) return false; break; case PK_DOUBLE: if (!q.gaussBlur) return false; break; case PK_DESAT: case PK_NIGHT: case PK_TONE: if (!q.tint) return false; break; case PK_RADIAL: if (!q.radialBlur) return false; break; default: break; } }
@@ -213,6 +213,10 @@ static bool Before(Ctx* c, UINT n, UINT first, INT base) {
     ApplyVP(c);
     return true;
 }
+bool WaterBegin(Ctx* c); ID3D11BlendState* WaterBlend(); void WaterFrame(); void WaterLost();
+template <class F> static void Water(Ctx* c, F draw) {      // the same water once more, with the mod's shader (water.cpp)
+    if (!g_b.ps || !g_b.ps->water || !g_cfg.water) return; if (!g_f.camOk && g_f.layer) CameraCount(); if (!WaterBegin(c)) return;
+    ID3D11BlendState* b = nullptr; float f[4]; UINT m; g_mine = true; c->OMGetBlendState(&b, f, &m); c->OMSetBlendState(WaterBlend(), nullptr, ~0u); void WaterCount(Ctx*, bool); if (g_cfg.dbgRemote) WaterCount(c, true); draw(); if (g_cfg.dbgRemote) WaterCount(c, false); c->OMSetBlendState(b, f, m); if (b) b->Release(); ID3D11ShaderResourceView* none[2] = {}; c->PSSetShaderResources(20, 2, none); o_PSSetShader(c, g_b.pso, nullptr, 0); g_mine = false; }
 static void After(Ctx* c) {
     if (s_shadowSet) { s_shadowSet = false; o_PSSetShader(c, g_b.pso, nullptr, 0); }
     if (s_toneSet) { o_PSSetSRV(c, 0, 1, &s_toneWas); if (s_toneWas) s_toneWas->Release(); s_toneWas = nullptr; s_toneSet = false; }
@@ -323,10 +327,10 @@ static void SM Hk_OMSet(Ctx* c, UINT n, ID3D11RenderTargetView* const* r, ID3D11
 static void SM Hk_SetVP(Ctx* c, UINT n, const D3D11_VIEWPORT* v) { if (g_mine || n != 1 || !v) { o_SetVP(c, n, v); return; } g_b.vp = v[0]; g_b.vpSet = true; }      // set for real when something is drawn
 static void SM Hk_SetSc(Ctx* c, UINT n, const D3D11_RECT* r) {
     if (!g_mine && n == 1 && r) { const TexInfo* t = g_b.rt0 ? g_b.rt0 : g_b.ds; if (t && t->w && t->rw != t->w) { D3D11_RECT q = {r->left * t->rw / t->w, r->top * t->rh / t->h, (r->right * t->rw + t->w - 1) / t->w, (r->bottom * t->rh + t->h - 1) / t->h}; o_SetSc(c, 1, &q); return; } } o_SetSc(c, n, r); }
-static void SM Hk_DrawIndexed(Ctx* c, UINT n, UINT s, INT b) { if (g_mine) { o_DrawIndexed(c, n, s, b); return; } if (s_smallOn) SmallCheck(c); if (s_cap) CapDraw(c, "DrawIndexed", n, s, b); Hud(c); if (Before(c, n, s, b)) o_DrawIndexed(c, n, s, b); After(c); if (s_cap) CapAfter(c); }
+static void SM Hk_DrawIndexed(Ctx* c, UINT n, UINT s, INT b) { if (g_mine) { o_DrawIndexed(c, n, s, b); return; } if (s_smallOn) SmallCheck(c); if (s_cap) CapDraw(c, "DrawIndexed", n, s, b); Hud(c); if (Before(c, n, s, b)) { o_DrawIndexed(c, n, s, b); Water(c, [&] { o_DrawIndexed(c, n, s, b); }); } After(c); if (s_cap) CapAfter(c); }
 static void SM Hk_Draw(Ctx* c, UINT n, UINT s) { if (g_mine) { o_Draw(c, n, s); return; } if (s_smallOn) SmallCheck(c); if (s_cap) CapDraw(c, "Draw", n, s, 0); Hud(c); if (Before(c, 0, s, 0)) o_Draw(c, n, s); After(c); if (s_cap) CapAfter(c); }
 static void (SM *o_DrawIndexedInst)(Ctx*, UINT, UINT, UINT, INT, UINT); static void (SM *o_DrawInst)(Ctx*, UINT, UINT, UINT, UINT); static void (SM *o_ClearState)(Ctx*);
-static void SM Hk_DrawIndexedInst(Ctx* c, UINT n, UINT k, UINT s, INT b, UINT i) { if (g_mine) { o_DrawIndexedInst(c, n, k, s, b, i); return; } if (s_smallOn) SmallCheck(c); if (s_cap) CapDraw(c, "DrawIndexedInstanced", n, s, b); Hud(c); if (Before(c, 0, s, b)) o_DrawIndexedInst(c, n, k, s, b, i); After(c); if (s_cap) CapAfter(c); }
+static void SM Hk_DrawIndexedInst(Ctx* c, UINT n, UINT k, UINT s, INT b, UINT i) { if (g_mine) { o_DrawIndexedInst(c, n, k, s, b, i); return; } if (s_smallOn) SmallCheck(c); if (s_cap) CapDraw(c, "DrawIndexedInstanced", n, s, b); Hud(c); if (Before(c, 0, s, b)) { o_DrawIndexedInst(c, n, k, s, b, i); Water(c, [&] { o_DrawIndexedInst(c, n, k, s, b, i); }); } After(c); if (s_cap) CapAfter(c); }
 static void SM Hk_DrawInst(Ctx* c, UINT n, UINT k, UINT s, UINT i) { if (g_mine) { o_DrawInst(c, n, k, s, i); return; } if (s_smallOn) SmallCheck(c); if (s_cap) CapDraw(c, "DrawInstanced", n, s, 0); Hud(c); if (Before(c, 0, s, 0)) o_DrawInst(c, n, k, s, i); After(c); if (s_cap) CapAfter(c); }
 int g_stateClears = 0;
 static void SM Hk_ClearState(Ctx* c) { if (!g_mine) { ++g_stateClears; s_realOk = false; memset(&g_b, 0, sizeof g_b); } o_ClearState(c); }      // everything that was bound is gone: also what the mod knows of it
@@ -383,7 +387,7 @@ static HRESULT SM Hk_Present(IDXGISwapChain* s, UINT sync, UINT fl) {
     if (fl & DXGI_PRESENT_TEST) { const HRESULT hr = o_Present(s, sync, fl); if (hr == DXGI_STATUS_OCCLUDED && !g_usingDxvk) { ++g_unseen; Fence(hr); } return hr; }      // the game asks whether anybody sees it; if not, it draws on but shows nothing
     LockNote(2); g_drawThread = GetCurrentThreadId(); RendererShowsPictures(); if (g_f.toned && !g_f.final) { g_f.final = true; PostFinal(g_ctx); } { extern void PostRamp(ID3D11DeviceContext*); PostRamp(g_ctx); }
     CapFrame(); RemoteFrame(s); GpuFrame(g_ctx, g_dev); InterlockedIncrement(&g_frameNo);
-    MotionFrame(); PostFrame(); const int ix = g_f.index + 1; memset(&g_f, 0, sizeof g_f); g_f.index = ix; s_votes = s_voteDraws = 0; if (!PostJitter(g_f.jx, g_f.jy)) g_f.jx = g_f.jy = 0;
+    MotionFrame(); PostFrame(); WaterFrame(); if (g_cfg.dbgRemote && g_ctx) { void WaterCounted(Ctx*); g_mine = true; WaterCounted(g_ctx); g_mine = false; } const int ix = g_f.index + 1; memset(&g_f, 0, sizeof g_f); g_f.index = ix; s_votes = s_voteDraws = 0; if (!PostJitter(g_f.jx, g_f.jy)) g_f.jx = g_f.jy = 0;
     extern bool DisplayManaged(); extern void PaceFrame(), HoldForScreen(); if (!DisplayManaged()) return o_Present(s, sync, fl);
     const HRESULT hr = o_Present(s, g_cfg.vsync ? 1 : 0, fl & ~DXGI_PRESENT_TEST); if (!g_usingDxvk) { s_sent = 0; Fence(hr); } HoldForScreen(); PaceFrame(); { static HRESULT last = S_OK; if (hr != last) { last = hr; Log("The picture is shown: %08lx", hr); } } return hr;
 }
@@ -432,7 +436,7 @@ static void (SM *o_Begin)(ID3D11DeviceContext*, ID3D11Asynchronous*), (SM *o_End
 static void SM Hk_BeginQ(ID3D11DeviceContext* c, ID3D11Asynchronous* q) { if (q) o_Begin(c, q); } static void SM Hk_EndQ(ID3D11DeviceContext* c, ID3D11Asynchronous* q) { if (q) o_End(c, q); }
 static HRESULT SM Hk_GetData(ID3D11DeviceContext* c, ID3D11Asynchronous* q, void* d, UINT n, UINT f) { if (q) return o_GetData(c, q, d, n, f); if (d) memset(d, 1, n); return S_OK; }
 void HookDevice(ID3D11Device* d, ID3D11DeviceContext* c) {
-    g_dev = d; g_ctx = c; memset(&g_b, 0, sizeof g_b); s_realOk = false;
+    if (g_dev && g_dev != d) WaterLost(); g_dev = d; g_ctx = c; memset(&g_b, 0, sizeof g_b); s_realOk = false;
     IDXGIDevice* gd = nullptr; IDXGIAdapter* ad = nullptr; IDXGIFactory2* fa = nullptr; static bool said = false;
     if (SUCCEEDED(d->QueryInterface(__uuidof(IDXGIDevice), (void**)&gd)) && SUCCEEDED(gd->GetAdapter(&ad)) && SUCCEEDED(ad->GetParent(__uuidof(IDXGIFactory2), (void**)&fa))) {
         DXGI_ADAPTER_DESC de; ad->GetDesc(&de); if (!said) Log("Graphics card: %ls, feature level %x", de.Description, (unsigned)d->GetFeatureLevel()); said = true;

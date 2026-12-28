@@ -111,6 +111,7 @@ static bool Far(Ctx* c, UINT w, UINT h) {
         if (!ok) { FarDrop(); return false; } s_farW = w; s_farH = h; }
     UINT a = w, b = h; for (int i = 0; i < 5; ++i) { s_c.P[0] = (float)a; s_c.P[1] = (float)b; s_c.P[2] = i ? 0.f : 1.f; a = std::max(1u, i ? a / 2 : std::max(16u, w / 2)); b = std::max(1u, i ? b / 2 : std::max(16u, h / 2)); Go(c, P_AOZ, {s_farR[i]}, a, b, {i ? s_farIn[i - 1] : s_depthS}); }
     return true; }
+static int s_aoAt = -1;      // the picture whose light and distances were kept for the corners
 static bool AoOn() { return g_cfg.ao > 0; }
 void PostAo(Ctx* c) {
     if (g_cfg.ssr && g_f.camOk && Start()) { StateKeep k(c); CapNote("the mod: reflections"); ID3D11RenderTargetView* none = nullptr; c->OMSetRenderTargets(1, &none, nullptr); if (HdrView() && DepthNow(c)) { Common(c); SceneConsts(); s_c.Q[1] = g_cfg.aaMode == 3 ? (float)(g_f.index % 8) : 0.f; Mirrors(c); } }
@@ -118,9 +119,18 @@ void PostAo(Ctx* c) {
     ID3D11RenderTargetView* none = nullptr; c->OMSetRenderTargets(1, &none, nullptr); if (!DepthNow(c)) return; Common(c); SceneConsts(); if (!Far(c, w, h)) return;
     s_c.P[0] = 48.f; s_c.P[2] = 6000.f; s_c.Q[3] = g_cfg.dbgAo & 2 ? 1.f : 0.f; s_c.Q[1] = g_cfg.aaMode == 3 ? (float)(g_f.index % 8) : 0.f; Go(c, P_AO, {s_ao[0].r}, w, h, {s_depthS, s_farS});
     s_c.P[0] = (float)w; s_c.P[1] = (float)h; s_c.P[2] = 1; s_c.P[3] = 0; Go(c, P_AOBLUR, {s_ao[1].r}, w, h, {s_ao[0].s}); s_c.P[2] = 0; s_c.P[3] = 1; Go(c, P_AOBLUR, {s_ao[0].r}, w, h, {s_ao[1].s});
-    c->CopyResource(s_cur.t, g_tex[TR_HDR]->tex);
+    c->CopyResource(s_cur.t, g_tex[TR_HDR]->tex); s_aoAt = g_f.index;
     s_c.P[2] = 4000.f; s_c.P[3] = 2000.f; s_c.Q[0] = std::max(0.f, std::min(2.f, g_cfg.aoStrength)); s_c.Q[2] = g_cfg.dbgAo & 1 ? 1.f : 0.f; if (!(g_cfg.dbgAo & 1)) c->OMSetBlendState(s_mul, nullptr, ~0u); Go(c, P_AOAPPLY, {HdrView()}, g_rW, g_rH, {s_ao[0].s, s_cur.s});
 }
+const char* PostCommon() { return kCommon; }
+// what the water looks at: the light and the distances of everything solid, once a picture, and the camera (water.cpp)
+bool PostWaterSource(Ctx* c, ID3D11ShaderResourceView*& light, ID3D11ShaderResourceView*& depth, ID3D11Buffer*& consts, ID3D11SamplerState** sm) {
+    static int at = -1; static ID3D11Buffer* cb = nullptr; static ID3D11Device* of = nullptr; if (!Start() || !g_tex[TR_HDR]) return false; if (of != s_dev) { of = s_dev; REL(cb); D3D11_BUFFER_DESC b = {(sizeof(Consts) + 15) & ~15u, D3D11_USAGE_DYNAMIC, D3D11_BIND_CONSTANT_BUFFER, D3D11_CPU_ACCESS_WRITE, 0, 0}; s_dev->CreateBuffer(&b, nullptr, &cb); } if (!cb) return false;
+    if (at != g_f.index || !s_cur.t || !s_depthS || s_cur.w != (UINT)g_rW || s_cur.h != (UINT)g_rH) {
+        if (s_aoAt != g_f.index || !s_cur.t) { if (!Need(s_cur, g_rW, g_rH, g_tex[TR_HDR]->fmt) || !DepthNow(c)) return false; c->CopyResource(s_cur.t, g_tex[TR_HDR]->tex); }
+        Mat inv; if (!MatInv(g_f.vp, inv)) return false; const Consts keep = s_c; SceneConsts(); for (int i = 0; i < 16; ++i) { s_c.M[i] = (float)inv.m[i / 4][i % 4]; s_c.N[i] = (float)g_f.vp.m[i / 4][i % 4]; } const double k = inv.m[3][2]; for (int i = 0; i < 3; ++i) s_c.R[i] = (float)(k != 0 ? inv.m[i][2] / k : 0);
+        s_c.P[0] = std::max(0.f, std::min(4.f, g_cfg.waterStrength)); s_c.Q[1] = g_cfg.aaMode == 3 ? (float)(g_f.index % 8) : 0.f; s_c.Q[2] = 1.f; D3D11_MAPPED_SUBRESOURCE m; const bool ok = SUCCEEDED(c->Map(cb, 0, D3D11_MAP_WRITE_DISCARD, 0, &m)); if (ok) { memcpy(m.pData, &s_c, sizeof s_c); c->Unmap(cb, 0); } s_c = keep; if (!ok) return false; at = g_f.index; }
+    light = s_cur.s; depth = s_depthS; consts = cb; sm[0] = s_sm[0]; sm[1] = s_sm[1]; return true; }
 static bool SmaaWeights(Ctx* c) {
     if (!Need(s_sIn, g_rW, g_rH, DXGI_FORMAT_R8G8B8A8_UNORM) || !Need(s_edge, g_rW, g_rH, DXGI_FORMAT_R8G8_UNORM) || !Need(s_weight, g_rW, g_rH, DXGI_FORMAT_R8G8B8A8_UNORM)) return false; const float z[4] = {};
     Go(c, P_SMAAIN, {s_sIn.r}, g_rW, g_rH, {s_cur.s}); c->ClearRenderTargetView(s_edge.r, z); Go(c, P_EDGE, {s_edge.r}, g_rW, g_rH, {s_sIn.s}); c->ClearRenderTargetView(s_weight.r, z); Go(c, P_WEIGHT, {s_weight.r}, g_rW, g_rH, {s_edge.s, s_area, s_search}); return true;

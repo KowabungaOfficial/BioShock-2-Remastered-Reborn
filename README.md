@@ -40,6 +40,7 @@ Features
 - **Anti-aliasing:** TAA (the default), SMAA or the game's FXAA. TAA follows the camera, people, moving things and the weapon, never touches the HUD, and takes SMAA for what it has not seen before. Sharpness can be set.
 - **Shadows:** one map of up to 8192 points for all shadows (the game's own: 1024), and each shadow gets as many more in it. Far and small ones have at least 256 points across where the game gives them 32. Soft edges with 16 samples, or edges that get softer the further a shadow is from what casts it.
 - **Lighting:** ambient occlusion and screen space reflections as an addition, reflections at full size, sixteen bits for each color so that dark rooms and fog have no bands.
+- **Reflective water** as an option: pools and puddles mirror the room in front of you. Most of the game's water shows a fixed picture of some other place. It is off as it comes, the page Image Quality turns it on.
 - **Distance:** people and things keep their best models, small things, lights and effects are drawn further away, textures are loaded long before you see them, 16x texture filter.
 - **One switch each:** bloom, depth of field, fog, indoor fog, atmospheric effects, light shafts, sun rays, sun glare, heat haze, eye adaptation, color tint, radial blur, gaussian blur, blood and water on the screen, soft particles, motion blur, god rays, halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion, color grading (brightness, contrast, gamma, saturation, vibrance, temperature), head bob, weapon sway, camera shake, recoil, idle animations. One button brings the original look back.
 - **Any frame rate:** the game's speed, jumps and walking are the same from 30 to 224 fps (measured). The game moves its camera animations 30 times a second, whatever the frame rate; now they move with every picture.
@@ -55,11 +56,41 @@ A railing at 3840x2160, enlarged four times: on the left the game alone with its
 ![A railing: rough steps on the edges in the game alone, smooth with the mod](images/edges.png)
 
 
+The same pool with the game's fixed picture on the left and with Reflective Water on the right:
+
+![A pool at some stairs: white and green spots on the water in the game, the mirrored stairs and railing with the mod](images/water.jpg)
+
+
+A counter in Dionysus Park, the frame of a sign in Inner Persephone and a door frame in Dionysus Park: on the left as the game has them, on the right with Fix Wrong Textures:
+
+![The counter is striped patches of moss and wood in the game and cracked green stone with a wooden front with the mod; the sign has a dark frame with stray lines in the game and a bright metal one with the mod; the door frame is patches of white and brown wood in the game and dark metal and wood with grooves in the right places with the mod](images/textures2.jpg)
+
+
+A stool in Pauper's Drop and two cabinets in Inner Persephone, the same way:
+
+![The stool is patches of wood and gray in the game and has a teal cushion on an orange frame with the mod; the cabinets have a lid with its handle and drawers in the right places](images/textures.jpg)
+
+The ticket machine and a broken shelf in Ryan Amusements, the same way:
+
+![The slot of the ticket machine lies on pieces of a television's knobs and front in the game and on a round frame with the mod; the shelf has black bars across its boards in the game and plain wood with the mod](images/textures3.jpg)
+
+
 Fixes
 -------
 
 - **Memory:** every menu picture the game loads was kept twice and never given back. After 13 levels in a row 1,610 MB of the game's 4 GB are still free, without the mod 371 MB.
-- **Crashes:** places in the game's code that can end it are guarded: pictures that are used after a change of the resolution has removed them, memory that is given back twice, films without a place to draw to, and a question to the graphics card that was never asked.
+- **Crashes in fights:** when a level's list of things grows (enemies, bodies, shots), the game moves it and gives the old piece of memory back, while the sound engine may still be reading it. That is the sudden crash many players have in combat. The old piece now stays until nobody reads it. No limit on processor cores and no hex edit is needed.
+- **Other crashes:** places in the game's code that can end it are guarded: pictures that are used after a change of the resolution has removed them, memory that is given back twice, films without a place to draw to, a question to the graphics card that was never asked, and the question whether the window is in front while there is no window. When the engine wants to end the game over one of its own checks, the mod writes the reason into its log and the game goes on.
+- **Spears pin bodies to walls again.** The game asks whether a spear has killed before it has worked out the damage, so nobody ever hung there in the Remaster. The question is now asked again when the damage is done. The bodies stay where they hang in a saved game, too.
+- **Recoil:** your own shots and blows did not move the view, because the animations for that are missing in the Remaster's files. Now each weapon has a kick of its own, from 0.4 degrees for the machine gun to 2.5 for the shotgun, with a slider for the strength.
+- **Two wrong texts** in the English version: an audio diary in Dionysus Park had the title of another one and is called "The Voice of the Self" again, and the gene tonic Walking Inferno no longer calls itself a plasmid.
+- **Things with the wrong texture:** the Remaster gave a number of things the picture of something else, whose parts do not fit their shape. With the mod they use the right one, and it always comes out of the game's own files:
+    - Inner Persephone and Outer Persephone: the frames of the big signs and the shelves in the offices, and in Inner Persephone the metal cabinets you search.
+    - Dionysus Park: the door frames, the fence posts, the broken counters of the bars, and the switch boxes and pipes on the walls.
+    - Pauper's Drop: the stools at the dressing tables.
+    - Ryan Amusements: the slot of the ticket machine at the entrance, a broken wooden shelf, and the foot of the open red fridges, which was bare gray.
+
+    The cabinets, shelves, stools and sign frames use the picture the game has for their shine, which still shows them right, so the colors may not be exactly those of 2010. In Dionysus Park the mod uses the clean version of each thing, most of them with a tint, because the right mossy version is not in the game. The slot and the broken shelf were made for older textures that the Remaster does not have any more. They are laid onto the part of a newer one that shows the same: the round frame of a television and the wood of the whole shelves. No texture is added or changed. One switch (Fix Wrong Textures) turns it off.
 - **Brightness** changed the colors of the whole desktop and left them changed. Now only the game's own picture gets brighter or darker.
 - **Blurred text:** every letter was one small picture, stretched to the size of the screen. Now each letter is drawn at the size it is shown at.
 - **Stuttering camera:** steps, swings and blows moved the view 30 times a second at any frame rate. Now they move with every picture.
@@ -80,15 +111,15 @@ In the game: Options, then Reborn Options, in the main menu or the pause menu.
 | Page | Options |
 | --- | --- |
 | Display | Display mode, resolution, refresh rate, aspect ratio, vertical sync, frame rate limit, renderer, performance display |
-| Image Quality | Render scale, anti-aliasing, TAA sharpness, sharpening, texture filtering, draw distance, best models, keep textures loaded, reflections, water ripples, deep color |
+| Image Quality | Render scale, anti-aliasing, TAA sharpness, sharpening, texture filtering, draw distance, best models, keep textures loaded, fix wrong textures, reflections, water ripples, reflective water and its strength, deep color |
 | Shadows and Lighting | Shadow resolution, edges, softness, detailed far shadows, ambient occlusion, screen space reflections |
 | Effects | Bloom, depth of field, fog, indoor fog, atmosphere, light shafts, sun rays, sun glare, heat haze, eye adaptation, color tint, radial and gaussian blur, blood on the screen, soft particles, motion blur, god rays |
 | Lens and Film | Halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion |
 | Color | Color grading, brightness, contrast, gamma, saturation, vibrance, temperature, restore the original look |
-| Camera and Interface | Field of view, weapon field of view, cutscene lock, look centering, idle animations, head bob, weapon sway, camera shake, recoil, interface at the sides and its size |
+| Camera and Interface | Field of view, weapon field of view, cutscene lock, look centering, idle animations, head bob, weapon sway, camera shake, recoil and its strength, interface at the sides and its size |
 | Controller | Button prompts, button layout, swap A and B, look speeds, response curve, dead zones, vibration, aim assist, raw mouse |
 | Gyro Aiming | When, sensitivity, space, slower with a narrow view, smoothing, calibrate now |
-| Game and Updates | Startup movies, quick start, save backups, smooth camera animations, look for updates |
+| Game and Updates | Startup movies, quick start, save backups, smooth camera animations, spears that pin bodies, look for updates |
 
 
 Good to know
@@ -97,6 +128,7 @@ Good to know
 - The films of the story are files of 1920x1080 with 30 pictures a second, the short plasmid films 640 pixels wide. They keep their shape on every screen, but have no more detail than that.
 - Eye adaptation, color grading, motion blur, god rays and the page Lens and Film are additions. They are off, or change nothing, as they come.
 - Deep Color is the most expensive option in rooms full of light shafts, rain or smoke. On a weaker graphics card turn it off first, then ambient occlusion.
+- Reflective Water can only mirror what is in the picture. Where the mirrored thing is behind you or outside the view, the game's own fixed picture is seen, half as bright.
 - With Draw Distance at its highest you see mist and lights at the end of long rooms that the game leaves out until you are closer.
 - Shadows come from the lamps the level makers chose. The engine has no others, and the mod does not add any.
 - Shadows, textures and scripts of the levels themselves are as they were made. What is known and not fixed is in [TESTS.md](TESTS.md).
@@ -138,5 +170,8 @@ Credits
 -------
 
 - [DXVK](https://github.com/doitsujin/dxvk) (zlib licence), [SDL 3](https://www.libsdl.org/) (zlib licence), [MinHook](https://github.com/TsudaKageyu/minhook) (BSD 2-clause), [SMAA](https://github.com/iryoku/smaa) (MIT), [GamepadMotionHelpers](https://github.com/JibbSmart/GamepadMotionHelpers) (MIT) and the controller layouts of [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB) (zlib licence).
+
+- Players' public lists of what the Remaster lost, first of all the [BioShock Wiki](https://bioshock.fandom.com/wiki/BioShock:_The_Collection), said where to look for the spears, the recoil and the wrong texts. The causes were found in the game's own scripts and code. The fixes are the mod's own, and no file of another mod is used.
+- The people behind [PCGamingWiki's page](https://www.pcgamingwiki.com/wiki/BioShock_2_Remastered), [jdibenes' patch](https://github.com/jdibenes/BioShock2Remastered_Patch_110372E0) and [gir489's Crash Fix](https://www.nexusmods.com/bioshock2/mods/28) found out where the game crashes, and that pointed the way. The fixes here are written new, and none of their files is used.
 
 BioShock 2 Remastered Reborn is released under the MIT licence. BioShock is © Take-Two Interactive Software and 2K.

@@ -32,7 +32,10 @@ struct Ask9 : IDirect3D9 {
 static IDirect3D9* WINAPI Hk_Create9(UINT) { static Ask9 a; return &a; }
 // Memory that is given back twice. When the first time emptied its block, the block went back to Windows, and the second one writes where nothing is any more.
 static void (__fastcall* o_Free)(uint8_t*, void*, uint32_t); int g_twice = 0;
+static void* s_heap = nullptr; void EngineFree(uint32_t p) { if (s_heap && o_Free) o_Free((uint8_t*)s_heap, nullptr, p); }
+bool ListHold(uint32_t p); extern volatile uint32_t g_listNow;
 static void __fastcall Hk_Free(uint8_t* m, void* e, uint32_t p) {
+    if (p && p == g_listNow) { s_heap = m; if (ListHold(p)) return; }      // see crashes.cpp
     if (p) { uint8_t* t = *(uint8_t**)(m + 0x208 + (p >> 24) * 4); uint8_t* i = t ? t + ((p >> 16) & 255) * 32 : nullptr;      // the block's own notes: +8 pieces in use, +10 its size class, +14 its first free piece
         if (!i || (*(uint8_t**)(i + 0x10) != m + 0x1fc && (!*(void**)(i + 0x10) || *(int*)(i + 8) <= 0 || *(uint32_t*)(i + 0x14) == p))) { if (g_twice++ < 20) Log("Memory at %08X is given back a second time: left alone", p); return; } }
     o_Free(m, e, p); }

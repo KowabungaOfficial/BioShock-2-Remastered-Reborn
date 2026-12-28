@@ -11,10 +11,10 @@ struct Settings {
     int renderScale = 100;                        // percent of the picture's size the scene is drawn at
     int aaMode = 3;                               // 0 off, 1 FXAA (the game's), 2 SMAA, 3 TAA
     float taaSharp = 0.5f; int taaSmaa = 1, taaJitter = 1;
-    int aniso = 16, deepColor = 1, reflections = 1, realReflections = 1, ripples = 1, drawDistance = 2, sharpLods = 1, streaming = 1;
+    int aniso = 16, deepColor = 1, reflections = 1, realReflections = 1, ripples = 1, water = 0, drawDistance = 2, sharpLods = 1, streaming = 1;
     // Shadows and lighting
     int shadowRes = 4096, shadowSoft = 1, shadowFar = 1; float shadowSize = 1.f;
-    int ao = 1; float aoStrength = 1.f; int ssr = 0; float ssrStrength = 0.5f;
+    int ao = 1; float aoStrength = 1.f; int ssr = 0; float ssrStrength = 0.5f; float waterStrength = 1.f; int fixMaterials = 1;
     // The game's effects, each with a switch
     int bloom = 1, dof = 1, fog = 1, indoorFog = 1, lightShafts = 1, sunRays = 1, sunGlare = 1, heatHaze = 1, exposure = 0, grading = 1, tint = 1, radialBlur = 1, gaussBlur = 1, screenBlood = 1, atmosphere = 1, softParticles = 1;
     // What the mod adds
@@ -23,14 +23,14 @@ struct Settings {
     // Colour
     float brightness = 0.f, contrast = 1.f, saturation = 1.f, vibrance = 0.f, gamma = 1.f, temperature = 0.f;
     // Camera
-    float fov = 100.f, weaponFov = 0.f; int fovLock = 0; int autoCenter = 1, idleZoom = 1, headBob = 1, weaponSway = 1, camShake = 1, viewKick = 1;
+    float fov = 100.f, weaponFov = 0.f; int fovLock = 0; int autoCenter = 1, idleZoom = 1, headBob = 1, weaponSway = 1, camShake = 1, viewKick = 1; float recoil = 1.f;      // how far the view kicks
     // Picture layout
     int hudSides = 1, uiKeep = 1, sharpText = 1; float hudScale = 1.f;
     // Controller
     int pad = 1, padPrompts = 0, padSwapAB = 0, padMapLo = 0x76543210, padMapHi = (int)0xfedcba98, padInvertY = 0, rawMouse = 1; float padSensX = 1.f, padSensY = 1.f; int padCurve = 1; float padDeadL = 0.12f, padDeadR = 0.10f, padDeadT = 0.12f; float rumble = 1.f; int aimAssist = 1;
     int gyro = 0; float gyroSens = 1.f, gyroVert = 1.f; int gyroSpace = 0, gyroAimScale = 1, gyroInvertX = 0, gyroInvertY = 0; float gyroSmooth = 0.f;
     // Game
-    int skipIntros = 0, fastStart = 1, saveBackups = 1, updates = 1, smoothAnims = 1;
+    int skipIntros = 0, fastStart = 1, saveBackups = 1, updates = 1, smoothAnims = 1, spearPins = 1;
     // Debug
     int dbgRemote = 0, dbgPassthrough = 0, dbgBare = 0, dbgNoFence = 0, dbgLog = 0, dbgAo = 0, dbgTaa = 0;
 };

@@ -14,12 +14,13 @@ static int KindOf(UObj* settings) {      // a camera animation's kind, by the cl
     if (g_cfg.dbgLog) Log("Camera animation %s (%s): %s", cls.c_str(), a.c_str(), k == FX_BOB ? "head bob" : k == FX_KICK ? "recoil and hits" : "shake"); return s[ObjClass(settings)] = k; }
 static bool Off(int k) { return k == FX_BOB ? !g_cfg.headBob : k == FX_KICK ? !g_cfg.viewKick : !g_cfg.camShake; }
 static void (__fastcall* o_CamAnims)(UObj*, void*, float);
-static void __fastcall Hk_CamAnims(UObj* pc, void* e, float dt) {
-    static const Field f = FieldIn("PlayerController", "CameraAnimationEffects"), k = FieldIn("PlayerController", "CameraSkeletonInstance"), sh = FieldIn("PlayerController", "MaxShakeRoll"); if (!f.ok() || !k.ok()) { o_CamAnims(pc, e, dt); return; }
+void KickBefore(UObj*); void KickAfter(UObj*, float);
+static void __fastcall Hk_CamAnims(UObj* pc, void* e, float dt) { KickBefore(pc);
+    static const Field f = FieldIn("PlayerController", "CameraAnimationEffects"), k = FieldIn("PlayerController", "CameraSkeletonInstance"), sh = FieldIn("PlayerController", "MaxShakeRoll"); if (!f.ok() || !k.ok()) { o_CamAnims(pc, e, dt); KickAfter(pc, dt); return; }
     uint8_t* fx = pc->At<uint8_t*>(f.off); const int n = pc->At<int>(f.off + 4); UObj* an = pc->At<UObj*>(k.off);
     if (fx && an && n > 0 && n < 64) for (int i = 0; i < n; ++i) { UObj* s = *(UObj**)(fx + i * 0x34 + 0x28); const int h = *(int*)(fx + i * 0x34 + 0x2c); if (s && Off(KindOf(s))) ((void (__thiscall*)(UObj*, int, float))an->vt[0x7c / 4])(an, h, 0.f); }
     if (!g_cfg.camShake && sh.ok()) for (int o = sh.off; o < sh.off + 0x3c; o += 4) pc->At<uint32_t>(o) = 0;      // the shake the scripts ask for: how far, how fast, how long
-    o_CamAnims(pc, e, dt); }
+    o_CamAnims(pc, e, dt); KickAfter(pc, dt); }
 // The hands' own movement: with the steps it is an animation on the hands' third channel, while they rest the one on the first, which breathes and
 // sways. Off means still: the first stands (and goes on when the switch comes back), the third weighs nothing.
 static bool Resting(UObj* h) {

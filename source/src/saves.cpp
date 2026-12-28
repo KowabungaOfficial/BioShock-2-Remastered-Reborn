@@ -1,6 +1,7 @@
 // The last five saves are kept a second time, in Documents\BioshockHD\Bioshock2\Save Backups: "Backup 1" is the newest. A save that the
 // game writes over or leaves empty (that happens) is still there. To use one, copy it into the SaveGames folder next to it.
 #include "common.h"
+static std::wstring Wide(const std::string& s) { return std::wstring(s.begin(), s.end()); }
 #include <shlobj.h>
 #include <algorithm>
 struct Save { std::wstring name; FILETIME t; uint64_t size; };
@@ -23,6 +24,7 @@ static void Step(Watcher& w) {
     if (l[0].name != w.last.name || l[0].size != w.last.size || CompareFileTime(&l[0].t, &w.last.t)) { w.last = l[0]; return; }      // it is still being written
     w.kept = l[0].t; if (l[0].size < 1024) { Log("The game left an empty save: %ls. The one before it is in the Save Backups folder", l[0].name.c_str()); return; } Keep(w.root, l[0]); }
 static DWORD WINAPI Watch(LPVOID) { static Watcher w = {}; w.root = Root(); if (w.root.empty()) return 0; Begin(w); for (;;) { Sleep(1500); Step(w); } }
+void SavesDelete(FILE* f, const std::string& n) { const std::wstring r = Root(), p = r + L"SaveGames\\" + Wide(n) + L".bsb"; if (n.find("RebornTest") != 0 || r.empty()) { fprintf(f, "only the tests' own saves\n"); return; } fprintf(f, DeleteFileW(p.c_str()) ? "removed\n" : "nothing there\n"); for (auto& x : List(r + L"SaveGames\\", L"*")) if (n == "RebornTest?") fprintf(f, "  %ls %llu\n", x.name.c_str(), (unsigned long long)x.size); }
 // For tests: the same with made-up saves, in a folder of the mod's own that goes again afterwards
 void SavesTest(FILE* f) {
     Watcher w = {}; w.root = g_modDir + L"savetest\\"; const std::wstring g = w.root + L"SaveGames\\", b = w.root + L"Save Backups\\"; CreateDirectoryW(w.root.c_str(), nullptr); CreateDirectoryW(g.c_str(), nullptr);

@@ -1,10 +1,44 @@
 # Tests, benchmarks and known issues
 
-Version 1.00, tested on 27 December 2026 with the GOG version of BioShock 2 Remastered (1.0.122864) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
+Version 1.01, tested on 27 and 28 December 2026 with the GOG version of BioShock 2 Remastered (1.0.122864) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
 
-The tests ran over one day, and what they found was fixed in between. After the last fixes (shadow map sizes, helmet, vertical sync, update question, the game's settings files) these were run again: the benchmarks, two stress runs, the controller test, the settings after a restart and an ordinary start. The save tests came last. The 14.7 minutes of watching for flicker, the 52 places next to the game alone, the comparison with DirectX 11 and the 470, 466 and 489 menu checks are from before them (one line has left the menu since, one has another name).
+What is new in 1.01 has [its own tests](#new-in-101). Everything after that section was tested with 1.00 and was not run again, except where the section says so.
+
+The tests of 1.00 ran over one day, and what they found was fixed in between. After the last fixes (shadow map sizes, helmet, vertical sync, update question, the game's settings files) these were run again: the benchmarks, two stress runs, the controller test, the settings after a restart and an ordinary start. The save tests came last. The 14.7 minutes of watching for flicker, the 52 places next to the game alone, the comparison with DirectX 11 and the 470, 466 and 489 menu checks are from before them (one line has left the menu since, one has another name).
 
 The tests were run in the game itself. The mod has commands for that (see [BUILDING.txt](source/BUILDING.txt)): they load levels, move the camera the same way twice, press keys, move a test controller, count and time every picture, and take pictures to compare.
+
+
+New in 1.01
+-------
+
+| Test | Result |
+| --- | --- |
+| The crash in fights, forced: the level's list of things is moved as often as the game can, far more than in any fight, while the sound engine asks for it | As the game does it: the game ends within seconds, inside the sound engine's thread, with the same error players report. With the fix: 38,566 moves and 1,203 questions from that thread in 20 seconds with Vulkan, 28,996 moves and 2,113 questions in 15 seconds with DirectX 11. Not one of them met memory that was gone, no crash |
+| A "fatal error" of the engine, with its own command for that (`debug crash`) | Passed: the reason is in the mod's log and the game goes on. Without the fix this ends the game |
+| Reflective water without and with the option, in pictures of 13 levels, two to four places each | Passed in 9 levels: the water shows what stands behind it. In the other four (Outer Persephone, Inner Persephone and two parts of Minerva's Den) the places could not be judged, because moving there had started a scene of the level with a white or black picture or a camera of its own |
+| The game's water shaders in these levels (57) | All of them were translated, without an error |
+| Reflective water at a render scale of 50, 100 and 200%, with each anti-aliasing, without Deep Color, at 21:9, and its strength from 50 to 300% | Passed by pictures. Light from the mirrored stairs, measured: 39, 47, 57 and 64 of 255 at 50, 100, 200 and 300%, 33 without the option |
+| Flicker of the water while standing, 46 pictures one after the other at two pools | A few more dots flash than without the option (48 against 24, and 9 against 5, of 256,000), because the mirrored room moves with the waves. No jumps |
+| What it costs at 3840x2160 | Up to 0.3 ms a picture. At three places 169, 160 and 145 fps without it, 164, 153 and 142 with it. At two places, each measured twice in turn, no difference that could be told from chance (170 and 155 fps both ways) |
+| Another program in front, minimized, and a window over the game, with the new checks for the window | Passed: the game goes on each time and comes back with its picture |
+| Reflective water with DirectX 11 | Passed by pictures: the same as with Vulkan |
+| Stress, Vulkan, Reflective Water on: 6 minutes with 184 random settings and 18 level changes, 6 minutes as in play with 15 level changes, 45 shots and 44 pauses | Passed. No crash, no fatal error of the engine. Free memory 1,397 MB in the last minute of the first half, 1,214 MB in the last minute of the second |
+| Stress again with recoil, spears and corrected texts in place: 4 minutes with random settings with Vulkan, 3 with DirectX 11, and seven starts in a row with one and the other | Passed. No crash, no fatal error of the engine |
+| The first stress run of 1.01 with DirectX 11: 4 minutes with 175 random settings and 6 level changes, 3 minutes as in play | Passed. No crash. Free memory went down to 756 MB (see 1.00 below: with DirectX 11 it sinks faster) |
+| Recoil of the weapons, measured on the view itself, one shot each, with Vulkan | Rivet gun 1.15 degrees up and back, machine gun 0.4, shotgun 2.5, grenade launcher 2.8 with the explosion, spear gun 1.7, a blow with the drill 1.7. With the switch off 0.00, only the explosion still shakes the view. Before 1.01 a shot moved nothing. The hack tool and the laser have a kick too, but were not measured |
+| Spears that kill, without and with the fix: people were put in front of the player in Siren Alley and shot with the spear gun | Without: 0 of 7 hang on the wall. With it: 31 of 44. The game gives a body 1.2 seconds to touch a wall, and the others did not. Tested with Vulkan |
+| What hangs, in a saved game | Passed: five bodies hung in the same places after saving, closing the game, starting it again and loading |
+| A spear taken out of a hanging body | Passed: the body falls down, the others stay |
+| The two wrong texts | Passed: the diary, played in the game, is called "The Voice of the Self". The text of the gene tonic was only checked in memory. Other languages are left alone |
+| Things with a wrong texture or none: the outlines of 3,189 parts of the game's shapes were laid over all 8,288 pictures in the levels and the large picture files, outside the game. What did not fit was tried in the game, each place without and with the option | Nine are put right. Inner Persephone and Outer Persephone: the frames of the big signs and the office shelves. Inner Persephone: the cabinets. Dionysus Park: the door frames, fence posts, broken counters, and the switch boxes and pipes on the walls. Pauper's Drop: the stools at the dressing tables. Ryan Amusements: the foot of the open red fridges. All by pictures; the cabinets, stools, sign frames and all of Dionysus Park also with DirectX 11. The search takes up to 11 ms after a level is loaded |
+| The shapes that BioShock 1 and 2 share: which texture does each game give them? 946 shapes of the two Remasters were compared, outside the game | 629 have the same texture, 120 another one, 197 were changed themselves. Of the 120, three do not fit their shape in BioShock 2 and do in BioShock 1: the slot of the ticket machine in Ryan Amusements, the wires of broken signs, and a cable |
+| The slot of the ticket machine and the broken shelf in Ryan Amusements, laid onto the right part of the texture they have | Passed by pictures with Vulkan and DirectX 11, without and with the option. The shelf is not in BioShock 1 with this shape; it was found because its outline fits an older texture |
+| Stress after that, the last build: Vulkan 3 minutes with 98 random settings, five level changes with the switch used in each, DirectX 11 3 minutes with 119 settings, Vulkan 2 minutes as in play | Passed. No crash, no fatal error of the engine. Free memory at the end of the random settings 1,686 MB with Vulkan and 1,071 MB with DirectX 11 |
+| Fix Wrong Textures, off and on while the game runs | Passed for the cabinets, shelves and stools. The fridges, the ticket machine, the broken shelf and the things in Dionysus Park change after the next loading. The first way to change those at once ended the game at the next level, so it was taken out again |
+| Stress with Fix Wrong Textures in place: with Vulkan 4 minutes with 202 random settings and 3 minutes with 109, with DirectX 11 3 minutes with 111, with Vulkan 2 minutes as in play, six changes between Dionysus Park and Inner Persephone with the switch used in each, and four starts in a row | Passed. No crash, no fatal error of the engine. Free memory at the end of the random settings 1,587 MB with Vulkan and 1,035 MB with DirectX 11. After the first of these runs only the tint of the fence posts was changed |
+| Every page and line of the mod's menu again, with the four new lines (and once more with the first version of Fix Wrong Textures; the menu was not changed after that) | Passed: keyboard 486 of 486 checks, mouse 507 of 507. An earlier run found the mouse mistake named in "In the mod" below |
+| The update from GitHub from start to end, with the published version 1.00: the mod was told to be version 0.99, asked in the main menu, and got a Yes | Passed: it loaded the release's ZIP, put it in place and started the game again. The installed `d3d11.dll` is byte for byte the published one. A mod that says it is 1.00 or 1.01 finds nothing newer and does not ask |
 
 
 Benchmarks
@@ -67,7 +101,7 @@ What was tested
 | Update question | Passed after a fix (the question never came up). A few seconds after the main menu appears it asks. No closes it, Never Show Again turns the check off, it does not come up inside a level. Yes was tried with an address that does not exist: it says so and changes nothing. Asked with the releases of another mod, as this one has none yet |
 | Installing an update from a file on the disk | Passed: a good ZIP is put in place and runs after the restart. One with a changed byte, one cut in half and one that is not this mod are refused, and nothing is changed |
 | Cutscene lock at a field of view of 110, with a scene faked by the test | Passed: the scene has the game's own view of 100, before and after it 110. The black bars are in the same places as in the game alone |
-| Camera switches, measured on the view itself | Head bob 4.1 units across, 0.4 when off. Shake 1.5 units, 0.02 when off. A shot of the rivet gun does not kick the view, with the switch on or off |
+| Camera switches, measured on the view itself | Head bob 4.1 units across, 0.4 when off. Shake 1.5 units, 0.02 when off. A shot of the rivet gun did not kick the view, with the switch on or off (see "New in 1.01") |
 | Switches for every effect | Seen working, in pictures or measured: bloom, depth of field, fog, indoor fog, atmosphere, light shafts, sun rays, heat haze, eye adaptation, color tint, soft particles, blood and water on the screen, god rays, halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion, every slider of the page Color, ambient occlusion, screen space reflections, reflections. The others are listed under "Not tested" |
 | The game's own settings files after playing with the mod and closing the game | Passed after a fix: window, size, texture distance, vertical sync and anti-aliasing are as they were before |
 | Two quick saves in Dionysus Park, a quick load, loading after a restart of the game, and loading the same save in the game without the mod | Passed: each time back at the place of the save |
@@ -95,6 +129,12 @@ In the game:
 - The game waited up to ten seconds for its launcher at every start.
 - Alt+F4 and the X of the window did nothing.
 - Fullscreen lost its picture or its size when another program came to the front.
+- 1.01: the crash in fights. The game moves the level's list of things when it grows and gives the old piece back at once, while the sound engine's thread may still be reading it. Limiting the game to a few processor cores only makes the two meet less often. Now the old piece stays for at least a second, and a list that is not there is answered with "nothing to hear".
+- 1.01: nobody was ever pinned to a wall by a spear. The game asks right after the hit whether it has killed, but works out the damage a moment later.
+- 1.01: the animations that move the view with a shot or a blow of the player's weapons are missing in the game's files.
+- 1.01: the audio diary "The Voice of the Self" (Dionysus Park) had the title "Truth is in the Body", which belongs to one in Ryan Amusements. The gene tonic Walking Inferno called itself a plasmid.
+- 1.01: a number of things have the picture of something else. When the Remaster's larger pictures were made, some went to the wrong thing, often one with the same name in another package. The cabinets, shelves and sign frames of Persephone and the stools of the dressing tables show parts of something else. Their second picture, the one for the shine, is still their own and shows them in their colors, so it is used for both. In Dionysus Park the mossy versions of the door frames, fence posts and wall machinery have pictures with another layout; they get the ones of the clean version. The broken counters there were given the material of another counter and get their own back. The foot of the open red fridges had no material at all and gets that of the other fridges. The slot of the ticket machine and a broken shelf in Ryan Amusements still lie the way an older texture was laid out, which is gone from the files, so they showed pieces of a television and the black gaps between boards. The mod moves their places in the texture onto the part that fits.
+- 1.01: pictures that could not be locked, and the question whether the window is in front while there is none, ended the game.
 
 In the mod, by these tests:
 
@@ -113,6 +153,7 @@ In the mod, by these tests:
 - The update question never appeared: it waited for a mark this game never sets. Now the menu itself says when its first page is shown.
 - Vertical sync did nothing with a graphics driver that does not wait for the screen.
 - A save made in the last three seconds before the game was closed got no backup. Now the next start makes it.
+- 1.01: after a quick move of the mouse the line next to the one under it could stay chosen, most often on the first line of a page. Now the line is looked up once more when the mouse comes to rest.
 
 
 Not fixed, and why
@@ -121,8 +162,10 @@ Not fixed, and why
 - **Films** are files of 1920x1080 with 30 pictures a second, the plasmid films 640x368, those of Minerva's Den partly 1440x960. They keep their shape on every screen, with no more detail than they have.
 - **Shadows** come only from the lamps the level makers chose. The engine has no others. A lamp that flickers also makes its shadows flicker.
 - **Light shafts and most mist** are flat pictures in the level, not light. They can be turned off, not turned into real light.
-- **The crash inside the sound engine** (FMOD) that some players report did not happen in any test, so its cause was not found.
-- **Mistakes in the levels and scripts** that players know of are still there. They sit in the game's own scripts, which the mod does not change.
+- **Echo of rooms** is not broken but off: the game's own Audio Options have "Use Reverb". Turned on, each room gets its own echo again, also after a menu was open (read from the sound engine, not listened to).
+- **Mistakes in the levels and scripts** that players know of are still there, but for the spears, the recoil and the two texts. They sit in the game's own files, which the mod does not change.
+- **Pictures and materials the Remaster changed:** glass that is more solid than it was, very dark seaweed, posters, light that is painted into the levels. The files do not say how these looked in 2010, and the mod leaves them as they are. Players also name shadows of moving things and the lamps of turrets and security bots. In this version enemies, doors and most loose things throw shadows, and the lamps go on and off as they should, so nothing was changed there.
+- **Wrong textures that were left alone:** about 20 more materials point at themselves or have lost the picture for their shine. Setting them right made no difference that could be seen at 160 places in four levels, so they are as the game has them. The neon letters of the Pink Pearl's sign lie unused in the game's files, but the sign's shape has no part to show them on. A few broken walls, one wire and a station ceiling have parts without a material. What was tried there looked worse, or the same. Seven far buildings in the first level have none either, and the tests did not get to see them. The wires that hang out of broken signs show pieces of the sign, because their own texture is only in the files of another level, but they hang in the dark outside and could not be seen. A ceiling cable has a band of another thing's texture on it. Six broken display cases in Siren Alley have the wrong picture too; the right one is only in the files of Inner Persephone, and in the dark of that shop the difference can hardly be seen. In Minerva's Den a crack in the floor and a few water jars probably have the wrong picture, but the tests did not get to see them, so they are as the game has them. The lamps, bent railings and broken columns of Dionysus Park have a mossy picture that does not quite fit either, and there is no better one.
 - **Memory:** the game is a 32-bit program. It has 4 GB, whatever the PC has.
 
 
@@ -133,8 +176,8 @@ Not tested
 - **The game's own list of saves and automatic saves.** Only quick saves were made and loaded.
 - **Linux and the Steam Deck.** The steps in the README come from how Wine and Proton work, not from a test.
 - **Other graphics cards** (GeForce, Arc, older Radeons), other versions of Windows and screens larger than 4K. 8K was only drawn, on a 4K screen.
-- **An update from GitHub from start to end.** There is no release yet to load. The question, the refusal of bad files and putting a good one in place were tested one by one.
-- **These switches were not seen at work,** because the tests did not find a place or a moment where the game uses the effect, or the difference was too small to be sure: radial blur, gaussian blur, sun glare, water ripples, recoil, motion blur, idle animations, weapon sway.
+- **These switches were not seen at work,** because the tests did not find a place or a moment where the game uses the effect, or the difference was too small to be sure: radial blur, gaussian blur, sun glare, water ripples, motion blur, idle animations, weapon sway.
 - **Real cutscenes on ultrawide.** The lock was tested with a faked scene.
+- **A real fight that crashes.** The crash in fights was forced with a test command, as it comes by chance. It did not come up in a fight during any test, with or without the fix.
 - **The whole game.** The levels were tested one by one for minutes each, not played from start to end.
 - **The first minutes on a new PC,** when the graphics driver has not yet kept any shaders. Short stutters are to be expected then.

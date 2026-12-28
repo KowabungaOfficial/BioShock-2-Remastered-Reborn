@@ -46,24 +46,24 @@ void ObjList(FILE* f, const std::string& what, const std::string& cls, int most)
 
 // ------------------------------------------------------------------ one turn of the game's main loop
 volatile DWORD g_lastTurn = 0, g_turnsSince = 0;      // turns since the last time it stood still for half a second (a level being loaded)
-void DisplayTick(); void UiTick(); void ApplyTick(); void EffectsTick(); void InputFrame(); void UpdateTick(); void IdleTick(); void HelmetTick();
+void DisplayTick(); void UiTick(); void ApplyTick(); void EffectsTick(); void InputFrame(); void UpdateTick(); void IdleTick(); void HelmetTick(); void SpearTick(); void NamesTick(); void CrashTick(); void MaterialsTick();
 static void (__fastcall* o_Turn)(void*);
 static void __fastcall Hk_Turn(void* loop) {
     std::string c; { std::lock_guard<std::mutex> l(s_m); if (!s_cmds.empty()) { c = s_cmds.front(); s_cmds.pop_front(); } }
     if (!c.empty()) { std::string a; const bool ok = EngineCommand(std::wstring(c.begin(), c.end()), &a); s_answer = (ok ? "(known) " : "(not known) ") + a; InterlockedExchange(&s_answered, 1); }
     if (s_call) { s_call(); s_call = nullptr; }
-    InputFrame(); UpdateTick(); MenuTick(); DisplayTick(); UiTick(); ApplyTick(); EffectsTick(); IdleTick(); HelmetTick();
+    CrashTick(); InputFrame(); UpdateTick(); MenuTick(); DisplayTick(); UiTick(); ApplyTick(); EffectsTick(); IdleTick(); HelmetTick(); SpearTick(); NamesTick(); MaterialsTick();
     const DWORD t = GetTickCount(); if (t - g_lastTurn > 500) g_turnsSince = 0; else ++g_turnsSince; g_lastTurn = t;
     if (g_cfg.dbgRemote) { extern void PanTick(UObj*); extern UObj* Player(); if (UObj* p = Player()) PanTick(p); }
     o_Turn(loop);
 }
-void GameCfgEarly(); void GfxEngine(); void DisplayEarly(); void CameraEarly(); void UiEarly(); void EffectsEarly(); void ApplyEarly(); void InputEarly(); void TextEarly(); void ApplyTick(); void UiTick();
+void GameCfgEarly(); void CrashesEarly(); void VisualEarly(); void GfxEngine(); void DisplayEarly(); void CameraEarly(); void UiEarly(); void EffectsEarly(); void ApplyEarly(); void InputEarly(); void TextEarly(); void ApplyTick(); void UiTick();
 static void __fastcall Hk_TurnBare(void* loop) {
     std::string c; { std::lock_guard<std::mutex> l(s_m); if (!s_cmds.empty()) { c = s_cmds.front(); s_cmds.pop_front(); } } if (!c.empty()) { std::string a; const bool ok = EngineCommand(std::wstring(c.begin(), c.end()), &a); s_answer = (ok ? "(known) " : "(not known) ") + a; InterlockedExchange(&s_answered, 1); } if (s_call) { s_call(); s_call = nullptr; }
     const DWORD t = GetTickCount(); if (t - g_lastTurn > 500) g_turnsSince = 0; else ++g_turnsSince; g_lastTurn = t; o_Turn(loop); }
 void EngineBare() { GameCodeHook(G(A::MainLoop), (void*)&Hk_TurnBare, (void**)&o_Turn, "the main loop"); }
 void EngineEarly() {
-    GameCfgEarly(); GfxEngine(); DisplayEarly(); CameraEarly(); MenuEarly(); UiEarly(); EffectsEarly(); ApplyEarly(); InputEarly(); TextEarly();
+    GameCfgEarly(); CrashesEarly(); VisualEarly(); { void MaterialsEarly(); MaterialsEarly(); } GfxEngine(); DisplayEarly(); CameraEarly(); MenuEarly(); UiEarly(); EffectsEarly(); ApplyEarly(); InputEarly(); TextEarly();
     GameCodeHook(G(A::MainLoop), (void*)&Hk_Turn, (void**)&o_Turn, "the main loop");
 }
 

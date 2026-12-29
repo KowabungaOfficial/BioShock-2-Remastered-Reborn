@@ -90,7 +90,7 @@ Lost textures, remade
 
 The Remaster has new, larger textures, but some of the old ones were lost on the way, and the things that wore them show something else: bookshelves have a floor's boards, broken walls a striped concrete, a smashed vending machine looks new. In Dionysus Park, which lay under water for years, many things look clean, because their mossy textures are still laid out for the shapes of 2010.
 
-The mod makes 36 such textures anew, to look like those of 2010, out of **the Remaster's own textures**: its wood, rust, moss, dirt and cloth, laid into the clean version of the same thing and brought to the colors it had then. You do not need the game of 2010, and nothing of it is in this download: the mod holds only recipes (which texture, which part of it, what color), and your PC does the rest at the first start. That takes about 40 seconds, once, in the background, and you can go on playing. What was made shows after the next loading and stays in `BioShock2Reborn\cache` (about 25 MB). The game's files are not changed.
+The mod makes 36 such textures anew, to look like those of 2010, out of **the Remaster's own textures**: its wood, rust, moss, dirt and cloth, laid into the clean version of the same thing and brought to the colors it had then. You do not need the game of 2010, and nothing of it is in this download: the mod holds only recipes (which texture, which part of it, what color), and your PC does the rest at the first start. That takes about 40 seconds, once, in the background, and you can go on playing. What was made shows after the next loading and stays in `BioShock2Reborn\cache` (about 27 MB). The game's files are not changed.
 
 What it is for:
 
@@ -109,7 +109,7 @@ The option is **Remake Lost Textures** (Reborn Options, Image Quality). It is on
 
 Without the option on the left, with it on the right:
 
-![A sign that says T. Square says Downtown; a clean green arch, clean door frames and a clean wall machine in Dionysus Park become mossy, stained and rusty; a new vending machine gets a burnt poster and dirty keys; a clean red stretcher becomes dark and bloody; a bookshelf made of a floor's dark boards becomes plain light wood](images/textures5.jpg)
+![A sign that says T. Square says Downtown; a banner that says We will be Reborn says Give yourself unto Her; a clean green arch, clean door frames and a clean wall machine in Dionysus Park become mossy, stained and rusty; a new vending machine gets a burnt poster and dirty keys; a clean red stretcher becomes dark and bloody; a bookshelf made of a floor's dark boards becomes plain light wood](images/textures5.jpg)
 
 
 Fixes

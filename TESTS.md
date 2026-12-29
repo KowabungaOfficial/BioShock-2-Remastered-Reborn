@@ -21,6 +21,7 @@ New in 1.04
 | Interface Size at 50% and 150%, 16:9 and 32:9 | Fixed: at 150% audio diaries, goals and subtitles were off the screen, at 50% they floated in the middle. The weapon wheel at 150% was changed too, but not seen |
 | Combination lock on wide screens | Fixed: the sides were brighter than the middle |
 | Remade textures: the relief of the bookshelves and the rubble | Closer to 2010 now. All 36 were made again in 37 seconds. 23 of them were compared in the game with the real texture and with the untouched Remaster from the same spot |
+| The banner "Give yourself unto Her" and the sign "Downtown", painted anew after that: strokes of a half dry brush, wet paint with drips and splashes | Passed by pictures, from the same spots as the real ones: close to them, with letters of the mod's own. Making all 36 textures took 40 seconds. After it 2 minutes of stress as in play with DirectX 11 and 4 level changes: no crash, no fatal error of the engine, 1,481 MB free at the end. The other tests here are from before this change, which touches nothing but the two pictures |
 | All 18 levels, loaded one after the other, with the version before the last | Passed |
 | A saved game in Dionysus Park: saved, loaded, saved again, loaded again, with the same version | Passed, the pictures look the same |
 | Stress as in play, Vulkan: 3 minutes with 10 level changes, right after the 18 levels, with the same version | Passed. No crash, no fatal error of the engine. Free memory at the end 1,474 MB |

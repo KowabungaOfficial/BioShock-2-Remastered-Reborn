@@ -62,9 +62,9 @@ The same pool with the game's fixed picture on the left and with Reflective Wate
 ![A pool at some stairs: white and green spots on the water in the game, the mirrored stairs and railing with the mod](images/water.jpg)
 
 
-A counter in Dionysus Park, the frame of a sign in Inner Persephone and a door frame in Dionysus Park: on the left as the game has them, on the right with Fix Wrong Textures:
+A counter in Dionysus Park, the frame of a sign in Inner Persephone and a door frame in Dionysus Park: on the left as the game has them, on the right with the mod (Fix Wrong Textures and Remake Lost Textures, both on as they come):
 
-![The counter is striped patches of moss and wood in the game and cracked green stone with a wooden front with the mod; the sign has a dark frame with stray lines in the game and a bright metal one with the mod; the door frame is patches of white and brown wood in the game and dark metal and wood with grooves in the right places with the mod](images/textures2.jpg)
+![The counter is striped patches of moss and wood in the game and cracked, mossy stone with the mod; the sign has a dark, uneven frame with stray lines in the game and an even metal one with the mod; the door frame is patches of white and brown wood in the game and worn, rusty metal with grooves in the right places with the mod](images/textures2.jpg)
 
 
 The ride into Pauper's Drop, two moments, made a little brighter here. On the left as the game draws it, with a pane of the railing and the steam on top of the train's window, on the right with Steady Glass and Steam:
@@ -72,15 +72,15 @@ The ride into Pauper's Drop, two moments, made a little brighter here. On the le
 ![Two views out of a train's window: in the game a railing's pane in the lower left corner and clouds of steam shine brightly in front of the window, with the mod both are behind the dirty glass](images/train.jpg)
 
 
-A stool in Pauper's Drop and two cabinets in Inner Persephone, the same way:
+A stool in Pauper's Drop and two cabinets in Inner Persephone, the game on the left and the mod on the right:
 
-![The stool is patches of wood and gray in the game and has a teal cushion on an orange frame with the mod; the cabinets have a lid with its handle and drawers in the right places](images/textures.jpg)
+![The stool is patches of wood and gray in the game and has a teal cushion on an orange frame with the mod; the cabinets are blue and gray patches in the game, and with the mod they have a green lid and drawers with peeling paint in the right places](images/textures.jpg)
 
-The ticket machine and a broken shelf in Ryan Amusements, the same way:
+The ticket machine and a broken shelf in Ryan Amusements, the same way (the shelf a little brighter than in the game):
 
 ![The slot of the ticket machine lies on pieces of a television's knobs and front in the game and on a round frame with the mod; the shelf has black bars across its boards in the game and plain wood with the mod](images/textures3.jpg)
 
-Round windows in Outer Persephone and Fontaine Futuristics, pipes in Siren Alley and a glass ceiling in the Atlantic Express (Protector Trials), the same way:
+Round windows in Outer Persephone and Fontaine Futuristics, pipes in Siren Alley and a glass ceiling in the Atlantic Express (Protector Trials), the same way, some of them a little brighter than in the game:
 
 ![The first two windows have frames of glass and panes of rock or gray in the game, and dark frames with clear panes with the mod; the pipes are half turquoise and half yellow in the game and yellow with the mod; the ceiling's glass has torn stripes for bars in the game and dark arches with the mod](images/textures4.jpg)
 
@@ -95,7 +95,7 @@ The mod brings 36 textures for these things: 25 that are missing, and 11 that th
 What it is for:
 
 - 44 bookshelves in Ryan Amusements, Dionysus Park, Inner Persephone and Minerva's Den, and 61 wooden shelves in Pauper's Drop, Ryan Amusements and Minerva's Den
-- 108 trims and planks of worn wood, most of them in Ryan Amusements
+- 108 trims and planks of worn wood, most of them in Ryan Amusements, and the wooden floors that wear the same texture, for example in Inner Persephone
 - some 160 pieces of rubble and broken walls in Siren Alley, Pauper's Drop and the Atlantic Express
 - moss and dirt on the columns, arches, counters, fence posts, door frames, wall lamps and wall machines of Dionysus Park
 - the broken El Ammo Bandito in Dionysus Park, and the bloody stretchers of Outer Persephone (the Remaster still has the picture for the stretchers, but they do not wear it)
@@ -109,9 +109,9 @@ They are not copies, though. Moss, rust and dirt of Dionysus Park are the Remast
 
 In the game's menu the option is called **Remake Lost Textures** (Reborn Options, Image Quality). You see a change after the next loading. It is on as it comes and needs Fix Wrong Textures.
 
-Without the option on the left, with it on the right:
+The Remaster on the left, the mod on the right, the bookshelf and the office shelves a little brighter than in the game:
 
-![A sign that says T. Square says Downtown; a banner that says We will be Reborn says Give yourself unto Her; clean door frames, a switch box and pipes in Dionysus Park become worn and rusty; a new vending machine gets a burnt poster; a clean red stretcher becomes dark and bloody; a bookshelf made of dark floorboards becomes plain light wood; a dark cabinet gets its gray paint and green lid back](images/textures5.jpg)
+![A sign that says T. Square says Downtown; a banner that says We will be Reborn says Give yourself unto Her; a switch box without a front gets its metal door, screws and number back; a new vending machine gets a burnt poster and rust; a clean red stretcher becomes dark and bloody; a bookshelf made of dark floorboards becomes plain light wood; office shelves with black gaps become whole and gray](images/textures5.jpg)
 
 
 Fixes

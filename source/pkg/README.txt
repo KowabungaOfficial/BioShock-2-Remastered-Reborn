@@ -56,13 +56,14 @@ sent. When there is one, the main menu asks once:
 Nothing is ever downloaded or installed without your Yes.
 
 
-LOST TEXTURES, REMADE
----------------------
-The Remaster lacks some textures of the BioShock 2 of 2010. The mod brings 36
-of them in BioShock2Reborn\textures, made anew out of the Remaster's own ones
-to look like those of 2010. Nothing has to be made on your PC. You do not need
-the game of 2010, and none of its pictures are in this download. To turn them
-off: page Image Quality, Remake Lost Textures.
+MISSING AND FIXED TEXTURES
+--------------------------
+Some textures of the BioShock 2 of 2010 are missing in the Remaster, and others
+no longer fit its shapes. The mod brings 36 textures for them in
+BioShock2Reborn\textures, made from the Remaster's own ones to look like those
+of 2010. Nothing has to be made on your PC. You do not need the game of 2010,
+and none of its pictures are in this download. To turn them off: page Image
+Quality, Remake Lost Textures.
 
 
 SAVED GAMES

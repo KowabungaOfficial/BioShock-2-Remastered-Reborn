@@ -16,6 +16,7 @@ std::string ScriptsAt(uint32_t sp) {
 UObj* SuperOf(UObj* c) { return c ? c->At<UObj*>(F_SUPER) : nullptr; }
 bool IsA(UObj* o, const char* cls) { UObj* w = ClassOf(cls); if (!w) return false; for (UObj* c = ObjClass(o); c; c = SuperOf(c)) if (c == w) return true; return false; }
 static bool IsProp(UObj* p) { const std::string c = ObjName(ObjClass(p)); return c.size() > 8 && c.compare(c.size() - 8, 8, "Property") == 0; }
+UObj* FunctionOf(UObj* cls, const char* name) { for (UObj* c = cls; c; c = SuperOf(c)) for (UObj* p = c->At<UObj*>(S_CHILD); p; p = p->At<UObj*>(F_NEXT)) if (!_stricmp(ObjName(p).c_str(), name) && ObjName(ObjClass(p)) == "Function") return p; return nullptr; }      // a function of a script
 UObj* FieldOf(UObj* cls, const char* name) { for (UObj* c = cls; c; c = SuperOf(c)) for (UObj* p = c->At<UObj*>(S_CHILD); p; p = p->At<UObj*>(F_NEXT)) if (!_stricmp(ObjName(p).c_str(), name) && IsProp(p)) return p; return nullptr; }
 int PropOffset(UObj* p) { return p->At<int>(P_OFF); }
 Field FieldIn(const char* cls, const char* name) {

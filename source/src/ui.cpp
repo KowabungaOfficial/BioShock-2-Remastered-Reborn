@@ -21,12 +21,14 @@ static void Fit(uint8_t* u, const uint8_t* d, bool hud) {
     auto F = [&](int o) { return *(const float*)(d + o); }; auto I = [&](int o) -> int& { return *(int*)(u + o); }; const float X = F(0x78) * F(0x6c) - F(0x80) - F(0x68), Y = F(0x7c) * F(0x74) - F(0x84) - F(0x70); if (!(X > 1) || !(Y > 1) || !g_bbW || !g_bbH) return; if (hud) s_half = 360 * X / Y;
     const int w = I(0x18), h = I(0x1c), W = g_bbW, H = g_bbH; if (!g_cfg.uiKeep || w > W || h > H || (W - w > 2 && H - h > 2)) return; const float a = X / Y, s = (float)W / H; int nw = W, nh = H; if (s > a * 1.01f) nw = (int)lroundf(H * std::min(a, 16 / 9.f)); else if (s < a * .99f) nh = (int)lroundf(W / a); nw = std::min(nw, W); nh = std::min(nh, H);
     I(0x18) = nw; I(0x1c) = nh; I(0x10) = (W - nw) / 2; I(0x14) = (H - nh) / 2; }
-extern float g_glyphScale;
-static void __fastcall Hk_Root(void* r) { {      // The film keeps the scale of the size it was made for. By it the letters are chosen: small pictures of them up to that size and their outlines above. Kept wrong, small pictures are stretched over the screen.
+extern float g_glyphScale; extern int g_blackOut;
+static void* s_fades[3] = {}; static bool s_load = false;      // the films that only turn the picture black or back; is it the loading screen that is drawn?
+static void __fastcall Hk_Root(void* r) { s_load = r && r == GV<void*>(A::LoadFilm); {      // The film keeps the scale of the size it was made for. By it the letters are chosen: small pictures of them up to that size and their outlines above. Kept wrong, small pictures are stretched over the screen.
         uint8_t* u = (uint8_t*)r; const uint8_t* d = *(uint8_t**)(u + 8); auto F = [&](int o) { return *(const float*)(d + o); }; const float w = d ? (F(0x6c) - F(0x68)) / 20.f : 0, h = d ? (F(0x74) - F(0x70)) / 20.f : 0;
-        if (w > 1 && h > 1) { Fit(u, d, r == s_hudRoot); const float k = std::max(*(int*)(u + 0x18) / w, *(int*)(u + 0x1c) / h); if (k > 0) { g_glyphScale = k; if (g_cfg.sharpText) *(float*)(u + 0x20) = k; } } } s_isHud = r && r == s_hudRoot; s_hud = s_isHud && (s_kx != 1 || s_ky != 1);
+        if (w > 1 && h > 1) { const bool fade = r && (r == s_fades[0] || r == s_fades[1] || r == s_fades[2]); if (fade && g_cfg.uiKeep && g_bbW && g_bbH) { int* v = (int*)(u + 0x10); v[0] = v[1] = 0; v[2] = g_bbW; v[3] = g_bbH; } else Fit(u, d, r == s_hudRoot); const float k = std::max(*(int*)(u + 0x18) / w, *(int*)(u + 0x1c) / h); if (k > 0) { g_glyphScale = k; if (g_cfg.sharpText) *(float*)(u + 0x20) = k; } } } s_isHud = r && r == s_hudRoot; s_hud = s_isHud && (s_kx != 1 || s_ky != 1);
     if (r && r == s_pauseRoot) g_pauseDrawn = GetTickCount();
     static LONG dimmed = -1; extern volatile LONG g_frameNo; if (r && r != s_hudRoot && s_hudRoot && g_cfg.uiKeep && dimmed != g_frameNo) { extern DWORD g_drawThread; extern ID3D11DeviceContext* g_ctx; void PostDim(ID3D11DeviceContext*, int, int, int, int, float); bool GamePaused(); const int* v = (const int*)((uint8_t*)r + 0x10); if (GetCurrentThreadId() == g_drawThread && (r == s_lockRoot || GamePaused())) { dimmed = g_frameNo; PostDim(g_ctx, v[0], v[1], v[2], v[3], r == s_lockRoot ? .215f : .4f);      /* (the film of the combination locks darkens what is behind it more than the others) */ } }
+    if (s_load && g_cfg.uiKeep && g_bbW && g_bbH) { const int* v = (const int*)((uint8_t*)r + 0x10); if (v[2] < g_bbW || v[3] < g_bbH) g_blackOut = 1; }
     o_Root(r); s_hud = s_isHud = false; }
 static void (__fastcall* o_Begin)(void*, void*, uint32_t, int, int, int, int, float, float, float, float);
 static void __fastcall Hk_Begin(void* h, void* e, uint32_t bg, int x, int y, int w, int hh, float x0, float x1, float y0, float y1) {
@@ -36,6 +38,7 @@ static void __fastcall Hk_Begin(void* h, void* e, uint32_t bg, int x, int y, int
 void UiTick() {
     static UObj* gui = nullptr; UObj* u = UserSettings(); if (!u || !g_bbW || !g_bbH) return; (void)gui;
     if (g_cfg.uiKeep) { uint32_t bit; if (uint32_t* k = KeepIn(u, &bit)) *k |= bit; }
+    { static const char* const kF[3] = {"FadeOut", "FadeIn", "LevelFadeIn"}; for (int i = 0; i < 3; ++i) s_fades[i] = FilmRoot(Movie(kF[i])); }
     static DWORD last = 0; static UObj* on = nullptr; const DWORD t = GetTickCount(); if (t - last < 200) return; last = t;
     { UObj* p = Movie("Pause"); s_pauseRoot = FilmRoot(p); s_lockRoot = FilmRoot(Movie("ComboLock")); } UObj* m = Movie("HUD"); if (!m) { s_hudRoot = nullptr; on = nullptr; return; } void* root = FilmRoot(m); static float was[4] = {}; const float sc = std::max(0.4f, std::min(1.6f, g_cfg.hudScale)), shape = (float)g_bbW / g_bbH * 360 / s_half, vx = shape > 1.01f ? shape : 1, vy = shape < .99f ? 1 / shape : 1, ex = g_cfg.hudSides ? vx : 1;
     const bool own = sc != 1 || ex > 1 || vy > 1; const float now[4] = {own ? (ex / sc - 1) * s_half : 0, own ? (vy / sc - 1) * 360 : 0, own ? vx / sc : 1, own ? vy / sc : 1};      // how far its parts go to the sides, up and down, and how much of the film's plane the picture shows

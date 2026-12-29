@@ -8,4 +8,4 @@ std::string NameOf(uint32_t idx, uint32_t num); std::string ObjName(UObj* o); UO
 // reflect.cpp: fields by their names
 struct Field { int off, size; uint32_t mask; bool ok() const { return off >= 0; } };
 int* ViewTurn(UObj* p);
-UObj* ClassOf(const char* name); UObj* SuperOf(UObj* c); bool IsA(UObj* o, const char* cls); UObj* FieldOf(UObj* cls, const char* name); int PropOffset(UObj* prop); Field FieldIn(const char* cls, const char* name);
+UObj* ClassOf(const char* name); UObj* SuperOf(UObj* c); bool IsA(UObj* o, const char* cls); UObj* FieldOf(UObj* cls, const char* name); UObj* FunctionOf(UObj* cls, const char* name); int PropOffset(UObj* prop); Field FieldIn(const char* cls, const char* name);

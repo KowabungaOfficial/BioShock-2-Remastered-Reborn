@@ -43,7 +43,7 @@ there is a newer version
 (github.com/KowabungaOfficial/BioShock-2-Remastered-Reborn). Nothing else is
 sent. When there is one, the main menu asks once:
 
-  Update Available (1.04 -> 1.05)
+  Update Available (1.05 -> 1.06)
   Would you like to download and install the latest update?
   [Yes]  [No]  [Never Show Again]
 
@@ -58,12 +58,11 @@ Nothing is ever downloaded or installed without your Yes.
 
 LOST TEXTURES, REMADE
 ---------------------
-The Remaster lacks some textures of the BioShock 2 of 2010. The mod makes them
-anew out of the Remaster's own ones, to look like those of 2010. It does so on
-your PC, once, after the first start (about 40 seconds, in the background), and
-keeps them in BioShock2Reborn\cache. You see them after the next loading. You
-do not need the game of 2010, and nothing of it is in this download. To turn
-it off: page Image Quality, Remake Lost Textures.
+The Remaster lacks some textures of the BioShock 2 of 2010. The mod brings 36
+of them in BioShock2Reborn\textures, made anew out of the Remaster's own ones
+to look like those of 2010. Nothing has to be made on your PC. You do not need
+the game of 2010, and none of its pictures are in this download. To turn them
+off: page Image Quality, Remake Lost Textures.
 
 
 SAVED GAMES

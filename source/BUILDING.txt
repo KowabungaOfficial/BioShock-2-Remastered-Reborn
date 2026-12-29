@@ -49,11 +49,10 @@ in the log) what does not match. No file of the game is changed.
   visual.cpp    recoil, spears that pin bodies, two wrong texts
   materials.cpp things that point at the wrong picture, or at none
   loot.cpp      what the containers hold: the rule of 2010
-  lost.cpp      the textures the Remaster lost: when they are made, and how
-                they become textures of the engine
-  remake.cpp    makes them out of the Remaster's own: reads the game's picture
-                files and works through a recipe (builds on any system)
-  remake.inc    the recipes
+  lost.cpp      the textures the Remaster lost: ready-made files in the folder
+                textures (.pst: all sizes, DXT1 or DXT5), and how they become
+                textures of the engine
+  sounds.cpp    the sounds the Remaster's list has lost
   water.cpp     reflective water: the game's water drawn once more, with what
                 is in the picture
   saves.cpp     backups; update.cpp: the update check

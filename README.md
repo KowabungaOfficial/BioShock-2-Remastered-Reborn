@@ -7,7 +7,7 @@ BioShock 2 Remastered (GOG) on modern PCs: Vulkan through DXVK, 4K, 8K and ultra
 >
 > I just provide files and give it the vision.
 
-The mod is `d3d11.dll`, which sits next to the game, plus the `BioShock2Reborn` folder (DXVK for Vulkan and the controller layouts). None of the game's files is changed, and the game's own settings files keep what they held before the mod.
+The mod is `d3d11.dll`, which sits next to the game, plus the `BioShock2Reborn` folder (DXVK for Vulkan, the remade textures and the controller layouts). None of the game's files is changed, and the game's own settings files keep what they held before the mod.
 
 
 Installation
@@ -41,7 +41,7 @@ Features
 - **Shadows:** one map of up to 8192 points for all shadows (the game's own: 1024), and each shadow gets as many more in it. Far and small ones have at least 256 points across where the game gives them 32. Soft edges with 16 samples, or edges that get softer the further a shadow is from what casts it.
 - **Lighting:** ambient occlusion and screen space reflections as an addition, reflections at full size, sixteen bits for each color so that dark rooms and fog have no bands.
 - **Reflective water** as an option: pools and puddles mirror the room in front of you. Most of the game's water shows a fixed picture of some other place. It is off as it comes, the page Image Quality turns it on.
-- **Lost textures, remade:** some textures of 2010 are missing in the Remaster. The mod makes them anew out of the Remaster's own ones, so that things look much as they did then. See [below](#lost-textures-remade).
+- **Lost textures, remade:** some textures of 2010 are missing in the Remaster. The mod brings 36 of them, made anew out of the Remaster's own ones, so that things look much as they did then. See [below](#lost-textures-remade).
 - **Distance:** people and things keep their best models, small things, lights and effects are drawn further away, textures are loaded long before you see them, 16x texture filter.
 - **One switch each:** bloom, depth of field, fog, indoor fog, atmospheric effects, light shafts, sun rays, sun glare, heat haze, eye adaptation, color tint, radial blur, gaussian blur, blood and water on the screen, soft particles, steady glass and steam, motion blur, god rays, halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion, color grading (brightness, contrast, gamma, saturation, vibrance, temperature), head bob, weapon sway, camera shake, recoil, idle animations. One button brings the original look back.
 - **Any frame rate:** the game's speed, jumps and walking are the same from 30 to 224 fps (measured). The game moves its camera animations 30 times a second, whatever the frame rate; now they move with every picture.
@@ -90,7 +90,7 @@ Lost textures, remade
 
 The Remaster has new, larger textures, but some of the old ones were lost on the way, and the things that wore them show something else: bookshelves have a floor's boards, broken walls a striped concrete, a smashed vending machine looks new. In Dionysus Park, which lay under water for years, many things look clean, because their mossy textures are still laid out for the shapes of 2010.
 
-The mod makes 36 such textures anew, to look like those of 2010, out of **the Remaster's own textures**: its wood, rust, moss, dirt and cloth, laid into the clean version of the same thing and brought to the colors it had then. You do not need the game of 2010, and nothing of it is in this download: the mod holds only recipes (which texture, which part of it, what color), and your PC does the rest at the first start. That takes about 40 seconds, once, in the background, and you can go on playing. What was made shows after the next loading and stays in `BioShock2Reborn\cache` (about 27 MB). The game's files are not changed.
+The mod brings 36 such textures, made anew to look like those of 2010 out of **the Remaster's own textures**: its wood, rust, moss, dirt, metal and cloth, laid onto the new shapes, with fresh grain and wear where the Remaster has nothing that fits, and brought to the colors things had then. They come ready-made in `BioShock2Reborn\textures` (66 MB). Nothing is worked out on your PC any more, as it was until version 1.04. You do not need the game of 2010, and none of its pictures are in this download: from the old game the mod only knows where on a thing which material goes, and three average color values for each texture. The game's files are not changed.
 
 What it is for:
 
@@ -103,13 +103,13 @@ What it is for:
 - a door in Inner Persephone, four suitcases, the feet of seven pillars, the painted stairs in Siren Alley's Protector Trials map, seven steel pillars in Fontaine Futuristics
 - the colors of the cabinets, office shelves, sign frames and stools, for which Fix Wrong Textures alone uses the picture of their shine
 
-They are not copies. The colors and what a thing is made of are those of 2010, but each stain, the grain of the wood and the painted letters are the mod's own, and lie elsewhere when you hold the two games side by side. The coral in front of Fontaine Futuristics and some rocks in Adonis and Minerva's Den look different from 2010 too, and keep the Remaster's textures.
+They are not copies. What a thing is made of, its colors and its state are those of 2010. Moss, rust and dirt of Dionysus Park are the Remaster's own and now lie where they belong. The cracks, the grain of the wood and the painted letters are the mod's, and lie elsewhere when you hold the two games side by side. The coral in front of Fontaine Futuristics and some rocks in Adonis and Minerva's Den look different from 2010 too, and keep the Remaster's textures.
 
-The option is **Remake Lost Textures** (Reborn Options, Image Quality). It is on as it comes and needs Fix Wrong Textures.
+The option is **Remake Lost Textures** (Reborn Options, Image Quality). You see a change after the next loading. It is on as it comes and needs Fix Wrong Textures.
 
 Without the option on the left, with it on the right:
 
-![A sign that says T. Square says Downtown; a banner that says We will be Reborn says Give yourself unto Her; a clean green arch, clean door frames and a clean wall machine in Dionysus Park become mossy, stained and rusty; a new vending machine gets a burnt poster and dirty keys; a clean red stretcher becomes dark and bloody; a bookshelf made of a floor's dark boards becomes plain light wood](images/textures5.jpg)
+![A sign that says T. Square says Downtown; a banner that says We will be Reborn says Give yourself unto Her; clean door frames, a switch box and pipes in Dionysus Park become worn and rusty; a new vending machine gets a burnt poster; a clean red stretcher becomes dark and bloody; a bookshelf made of dark floorboards becomes plain light wood; a dark cabinet gets its gray paint and green lid back](images/textures5.jpg)
 
 
 Fixes
@@ -120,6 +120,12 @@ Fixes
 - **Other crashes:** places in the game's code that can end it are guarded: pictures that are used after a change of the resolution has removed them, memory that is given back twice, films without a place to draw to, a question to the graphics card that was never asked, and the question whether the window is in front while there is no window. When the engine wants to end the game over one of its own checks, the mod writes the reason into its log and the game goes on.
 - **Spears pin bodies to walls again.** The game asks whether a spear has killed before it has worked out the damage, so nobody ever hung there in the Remaster. The question is now asked again when the damage is done. The bodies stay where they hang in a saved game, too.
 - **Loot follows your needs again.** In 2010 the containers held a little more of what you were short of (first aid kits, EVE hypos, ammunition) and a little less of what you had plenty of. The Remaster still works out what you need, but then calls the wrong function and changes nothing. Now it does what the script of 2010 did, with the chances, amounts and waiting times that are still in the game. A switch turns it off (Loot Follows Your Needs, on the Game and Updates page).
+- **Sounds that were missing:** which sound belongs to what is written in a long list, and from the Remaster's a piece of 26 entries is gone. Searching a dead splicer made no sound any more, nor did a splicer that freezes, thaws or shatters, a dropped can of coffee, the creaking train in Pauper's Drop, the butterflies in what a Little Sister sees and the lever of the airlock. The sounds are still in the game's files, and now they are heard again. Only the recording for the lever is gone, so it sounds like the game's other big levers (Lost Sounds, on the Game and Updates page).
+- **Rewards that did nothing,** in 2010 already. Research on Big Daddies promises "50% increase to drill damage", research on Leadhead Splicers more damage at its first level, and neither gave any, because the bonus was written down under another name than the one the game asks for. The tonic Drill Lurker promises to quiet your footsteps and only did its other half. All three now do what they say, also in saved games that have them already (Rewards Keep Their Promise).
+- **Fire has the right owner again.** When a burning enemy sets somebody else alight, that is his doing, as in 2010, and enemies know of a fire next to a place where they want to take cover. In the Remaster every fire counted as yours, because the part of the script that writes this down was never run any more (Fire Blames Who Burns).
+- **Hacking with the mouse:** as in 2010, a click stops the needle and the right button gives up. The Remaster had only left F and Shift for that (Hack With The Mouse).
+- **"PlasmidNameHere":** the makers' placeholder stood next to the plasmid's picture as long as you had no plasmid. It is gone, and so are seven others like it in the same film.
+- **Loading screens** are round and unstretched at every shape of the screen, and what you saw last no longer stays beside a fade to black.
 - **Recoil:** your own shots and blows did not move the view, because the animations for that are missing in the Remaster's files. Now each weapon has a kick of its own, from 0.4 degrees for the machine gun to 2.5 for the shotgun, with a slider for the strength.
 - **Two wrong texts** in the English version: an audio diary in Dionysus Park had the title of another one and is called "The Voice of the Self" again, and the gene tonic Walking Inferno no longer calls itself a plasmid.
 - **Things with the wrong texture:** the Remaster gave a number of things the picture of something else, whose parts do not fit their shape. With the mod they use the right one, and it always comes out of the game's own files:
@@ -162,7 +168,7 @@ In the game: Options, then Reborn Options, in the main menu or the pause menu.
 | Camera and Interface | Field of view, weapon field of view, cutscene lock, look centering, idle animations, head bob, weapon sway, camera shake, recoil and its strength, diving helmet, interface at the sides and its size |
 | Controller | Button prompts, button layout, swap A and B, look speeds, response curve, dead zones, vibration, aim assist, raw mouse |
 | Gyro Aiming | When, sensitivity, space, slower with a narrow view, smoothing, calibrate now |
-| Game and Updates | Startup movies, quick start, save backups, smooth camera animations, spears that pin bodies, loot that follows your needs, look for updates |
+| Game and Updates | Startup movies, quick start, save backups, smooth camera animations, spears that pin bodies, loot that follows your needs, fire, rewards, lost sounds, hacking with the mouse, look for updates |
 
 
 Good to know

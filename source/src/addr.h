@@ -14,11 +14,14 @@ constexpr unsigned PcTick = 0x109bc480, CamAnims = 0x109bc880, Event = 0x109a387
 constexpr unsigned OpenWindow = 0x11115e90, ToggleFull = 0x111170e0, ToggleByCommand = 0x11114a06, ToggleByKey = 0x11115706;
 // ---- Flash
 constexpr unsigned Film = 0x10a4f490, MenuCommand = 0x10a5c8f0, FlashBegin = 0x10f7cd70, FlashBitmap = 0x10f7cc70, BitmapTex = 0x10f7c840, BitmapGone = 0x10f7b880, ImageDone = 0x110556b5, FlashRoot = 0x11055b40, FlashHandler = 0x123a3ef0;
+constexpr unsigned LoadFilm = 0x1219cbc4;      // the loading screen, which a thread of its own draws
 constexpr unsigned FilmScaleIs = 0x11059280, ScaleVt[3] = {0x11b6fe0c, 0x11b6d654, 0x11b6d7ec};      // "how large is the screen", and the classes that ask
 constexpr unsigned LetterAt = 0x1107c81a, LetterSmall = 0x1107c820, LetterShape = 0x1107c83f, LetterNext = 0x1107c866;
 // ---- effects
 constexpr unsigned Emit = 0x10ac5610, MeshSection = 0x109ce770;
 // ---- what is left out with the distance: a thing's own distance, and the lights'
+constexpr unsigned ApplyBonuses = 0x10d720c0, StepsAreHeard = 0x10d01ac0, MakeName = 0x10fae8e0;      // what a bonus does to a number; may others hear this one; a name out of its letters
+constexpr unsigned DamageEmitterTable = 0x11ab4b14, BaseChangeEmpty = 0x1095cbb0;      // the functions of ADamageEmitter; the one at +35c does nothing
 constexpr unsigned SeeThrough = 0x10c0c0a0;      // a part that is seen through gets its place in the order of drawing
 constexpr unsigned HelmetShown = 0x10d1f70d;      // "is the helmet to be shown", where the player's settings say no
 constexpr unsigned Proxy = 0x10bb9180, ProxyRead = 0x10bb91dd, LightFar = 0x10c144e7;

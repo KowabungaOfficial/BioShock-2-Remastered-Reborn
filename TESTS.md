@@ -1,12 +1,46 @@
 # Tests, benchmarks and known issues
 
-Version 1.04, tested on 27 and 28 December 2026 with the GOG version of BioShock 2 Remastered (1.0.122864) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
+Version 1.05, tested from 27 to 29 December 2026 with the GOG version of BioShock 2 Remastered (1.0.122864) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
 
-What is new in [1.04](#new-in-104), [1.03](#new-in-103), [1.02](#new-in-102) and [1.01](#new-in-101) has its own tests. Everything after these four sections was tested with 1.00 and was not run again, except where they say so.
+What is new in [1.05](#new-in-105), [1.04](#new-in-104), [1.03](#new-in-103), [1.02](#new-in-102) and [1.01](#new-in-101) has its own tests. Everything after these five sections was tested with 1.00 and was not run again, except where they say so.
 
 The tests of 1.00 ran over one day, and what they found was fixed in between. After the last fixes (shadow map sizes, helmet, vertical sync, update question, the game's settings files) these were run again: the benchmarks, two stress runs, the controller test, the settings after a restart and an ordinary start. The save tests came last. The 14.7 minutes of watching for flicker, the 52 places next to the game alone, the comparison with DirectX 11 and the 470, 466 and 489 menu checks are from before them (one line has left the menu since, one has another name).
 
 The tests were run in the game itself. The mod has commands for that (see [BUILDING.txt](source/BUILDING.txt)): they load levels, move the camera the same way twice, press keys, move a test controller, count and time every picture, and take pictures to compare.
+
+
+New in 1.05
+-------
+
+| Test | Result |
+| --- | --- |
+| "PlasmidNameHere" next to the plasmid's picture | Fixed. Seen in Dionysus Park and Adonis without a plasmid: the text is gone. With a plasmid its real name stands there |
+| Loading screens at 16:9, 21:9, 32:9, 16:10 and 4:3 | Fixed: at 21:9, 32:9 and 16:10 they were stretched, by a mistake of the mod. Now the round picture is round at each shape, with black beside it |
+| Is anything enlarged? | At Render Scale 100% (as it comes) the world is drawn at the screen's own size, menus, text and HUD always are. No FSR anywhere. The films keep the size of their files. One of the mod's own textures, the banner, had a cloth of 1024 points made larger; it now uses the Remaster's cloth of 2048 |
+| The 36 remade textures, all made again and delivered ready-made: 35 of them next to the real ones of 2010 from the same spot, in eight levels | Passed by pictures: most can't be told from 2010 from some steps away, and the pictures are as bright (at 23 places they differ by 0 to 3 of 255, no more than drifting mist makes). The first look showed the worn planks too contrasty, the low shop shelves too bright, and the drawers of the office shelves with too much rust and without their brass handles; that was corrected and looked at again. The wooden shelf of Minerva's Den was only seen on its own |
+| The same textures from the download, on a PC without a cache | Passed: there after the first loading, nothing is worked out any more. Old results of 1.03 and 1.04 are removed from the cache |
+| Lost sounds: what happens was set off by hand, without and with the option | Searching a splicer's pockets (open, close), freezing, thawing, a can of coffee, the creaking train in Pauper's Drop, the butterflies: the game finds no sound without the option and one with it. The answer comes from the game's own sound system; how it sounds was not judged. The recording of the airlock's lever in Adonis is not in the Remaster: it answers with nothing even where everything else is right. So the lever has the sound of the game's other big levers now, and answers. Asked in all 18 levels: the recordings for searching, freezing and the can are in every one, the one for thawing and shattering is missing in Adonis, the Atlantic Express and Ryan Amusements |
+| Rewards, the bonus itself read from the game | Drill damage after full research on Big Daddies: 1.0 without, 1.5 with the option. The first "Increased Damage" on Leadheads: 0 without, 10% with it. Footsteps with the tonic Drill Lurker: heard without, not heard with it |
+| Fire: the plasmid Incinerate! on a splicer in Fontaine Futuristics and on a door in Pauper's Drop | Passed: without the option the fire says the player does the harm, with it whoever burns. That is what the script of 2010 writes down. A long fight between burning enemies was not watched |
+| Hacking a vending machine with a dart: click and right button | Without the option neither does anything. With it the right button gives up and the click stops the needle; the click that fires the dart does not count. Tested with real presses of the mouse for all of Windows |
+| Every page and line of the mod's menu again, with the four new lines | Mouse: 547 of 547 checks, after a fix: a quick click into a slider did nothing now and then (3 of about 40 in one run), because the film only looked at the mouse 30 times a second. Keyboard: 526 of 526 |
+| A saved game in Pauper's Drop with the lost sounds: saved, loaded, saved again, loaded again, loaded with the option off | Passed: the added entries are there once each time and not at all with the option off, so nothing of them is in the save |
+| All 18 levels, loaded one after the other, Vulkan | Passed. Free memory at the end 1,776 MB |
+| Stress as in play, Vulkan: 3 minutes with 4 level changes right after the 18 levels, and 2 minutes with 4 level changes with the final version | Passed both times. No crash, no fatal error of the engine. Free memory at the end 1,500 and 1,705 MB |
+| Stress with random settings, Vulkan: 3 minutes with 139 settings and 4 level changes | Passed. No crash, no fatal error of the engine. Free memory at the end 1,368 MB |
+| DirectX 11: 2 minutes as in play, then 3 minutes with about 130 random settings, 7 level changes | Passed. No crash. Free memory after the first minute 1,519 MB, later numbers were not kept |
+| The ZIP of this release (56 MB, seven times as large as the one before) through the mod's own updater, from a file on the disk. The updater is the one of 1.04, unchanged | Passed: all 47 files are taken and put in place |
+
+The menu, the 18 levels, the three runs of 3 minutes and DirectX 11 were tested with the version before the last. After that only the lever's sound and one command for the tests were changed.
+
+The game was also compared with the one of 2010 for this version, outside the game, to find what else got lost. **The same in both games**, so there was nothing to fix:
+
+- the settings of 1,808 sound events (loudness, distance, how many at once), and every event the levels ask for is in the Remaster's sound files, but for a few of a laser weapon that is in neither game
+- which sound and which visual effect belongs to what, except for the 26 lost entries, one sound definition and the light of proximity mines, which the Remaster changed, it seems on purpose (green while they are being armed)
+- the values of 406 classes: weapons, plasmids, tonics, machines, enemies, things to pick up
+- what is placed in the levels, and the texts
+
+Two more things that came up were left alone: the tonic Drill Specialist also has a bonus under a name nobody asks for (less drill fuel), but its text does not promise it. A piece of armor of the player's lost a value in the Remaster, but no level gives it to anybody.
 
 
 New in 1.04
@@ -204,6 +238,11 @@ In the game:
 - 1.02: many of the Remaster's new textures have another layout than those of 2010, and the shapes that use them were changed to match. It goes wrong where a thing with a new shape wears a second texture that kept the old layout (the columns and counters of Dionysus Park, the stairs, the pillars), and where a shape was not changed although its texture was (the pipes, pillows, blanket and boards). The first ones get a copy of the material their shape was made for, with a tint. The second ones are moved onto the right part of their texture. In one window and one ceiling two parts changed places, the frame and the glass, and the things in the levels still name them in the old order.
 - 1.03: some textures of 2010 are not in the Remaster. Of 8,725 pictures 161 have no counterpart of the same name. Most of those were drawn again, larger, under another name. About twenty were replaced by something that looks different, such as a floor for the bookshelves. The mod makes these anew out of the Remaster's own textures. The average color of each one of 2010 was measured, and the recipe brings the new one to about the same.
 - 1.02: the rules that put more or less into the containers. The scripts of 2010 were rewritten as program code for the Remaster, with four mistakes. The manager calls the function that counts a rule as used instead of the one that carries it out, so nothing is ever given or taken. The rules that give ask whether something may be taken. The rules that take look at the class of the wrong thing. The wait between two gifts is worked out and not looked at. Besides, the wrong call leaves the processor's stack out of order. The original scripts are still in the Remaster's files, which is how this was found.
+- 1.05: which sound belongs to what is a list in each level. The Remaster uses the one of Minerva's Den everywhere, and in that one 26 entries in a row are gone. The entry before the hole got the end of the last lost one, and the one after it the event of its neighbor. That is how it was found. Eight of the lost entries are still asked for by something in the game.
+- 1.05: "50% increase to drill damage" is written down as DrillDamage_Bonus, and the drill asks for DrillDamage_PercentBonus. The first damage bonus for Leadheads is HumanRanged_PercentBonus, asked for is HumanRangedDamage_PercentBonus. Drill Lurker has the bonus for surprise attacks only, not the one that hides steps, which the same tonic of the first game had. All three are the same in the game of 2010.
+- 1.05: a fire that gets onto somebody told the script so in 2010. In the Remaster that is a function of the engine, and for fires an empty one.
+- 1.05: the Remaster's list of keys for hacking has no mouse buttons. The one of 2010 had both.
+- 1.05: the game shows eight texts of its makers ("PlasmidNameHere" is one) until it has something to put there.
 
 In the mod, by these tests:
 
@@ -223,6 +262,8 @@ In the mod, by these tests:
 - Vertical sync did nothing with a graphics driver that does not wait for the screen.
 - A save made in the last three seconds before the game was closed got no backup. Now the next start makes it.
 - 1.01: after a quick move of the mouse the line next to the one under it could stay chosen, most often on the first line of a page. Now the line is looked up once more when the mouse comes to rest.
+- 1.05: loading screens were stretched on every screen that is not 16:9, and at the sides of a fade to black the last picture stayed.
+- 1.05: a quick click into a slider did nothing now and then.
 
 
 Not fixed, and why
@@ -235,7 +276,7 @@ Not fixed, and why
 - **Mistakes in the levels and scripts** that players know of are still there, but for the spears, the recoil and the two texts. They sit in the game's own files, which the mod does not change.
 - **Pictures and materials the Remaster changed:** glass that is more solid than it was, very dark seaweed, posters, light that is painted into the levels. The files do not say how these looked in 2010, and the mod leaves them as they are. Players also name shadows of moving things and the lamps of turrets and security bots. In this version enemies, doors and most loose things throw shadows, and the lamps go on and off as they should, so nothing was changed there.
 - **Wrong textures that were left alone:** about 20 more materials point at themselves or have lost the picture for their shine. Setting them right made no difference that could be seen at 160 places in four levels, so they are as the game has them. The neon letters of the Pink Pearl's sign lie unused in the game's files, but the sign's shape has no part to show them on. A few broken walls, one wire and a station ceiling have parts without a material. What was tried there looked worse, or the same. Seven far buildings in the first level have none either, and the tests did not get to see them. The wires that hang out of broken signs show pieces of the sign, because their own texture is only in the files of another level, but they hang in the dark outside and could not be seen. A ceiling cable has a band of another thing's texture on it. Six broken display cases in Siren Alley have the wrong picture too; the right one is only in the files of Inner Persephone, and in the dark of that shop the difference can hardly be seen. In Minerva's Den a crack in the floor and a few water jars probably have the wrong picture, but the tests did not get to see them, so they are as the game has them. The bent railings and broken columns of Dionysus Park have a mossy picture that does not quite fit either, and there is no better one.
-- **What only the game of 2010 has:** about twenty textures themselves. They belong to the game's makers and can't be in this mod. What the mod has in their place looks much like them, but is made of other textures. The emblem of Rapture Central Computing in Minerva's Den does not glow either way.
+- **What only the game of 2010 has:** about twenty textures themselves, and the recording of the airlock's lever. They belong to the game's makers and can't be in this mod. What the mod has in their place looks much like them, but is made of other textures. The emblem of Rapture Central Computing in Minerva's Den does not glow either way.
 - **Memory:** the game is a 32-bit program. It has 4 GB, whatever the PC has.
 
 

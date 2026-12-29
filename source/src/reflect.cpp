@@ -8,6 +8,11 @@ namespace { enum { F_SUPER = 0x40, F_NEXT = 0x44, P_DIM = 0x4c, P_SIZE = 0x50, P
 UObj* ClassOf(const char* name) {
     static std::unordered_map<std::string, UObj*> s; auto i = s.find(name); if (i != s.end()) return i->second;
     int n = 0; UObj** o = Objects(&n); for (int k = 0; k < n; ++k) if (o[k] && ObjName(o[k]) == name && ObjName(ObjClass(o[k])) == "Class") return s[name] = o[k]; return nullptr; }
+// The game's own scripts that were running, the innermost first, found on the stack: each has its function (+4), the thing it runs on (+8) and the place it has come to (+12).
+std::string ScriptsAt(uint32_t sp) {
+    bool IsObj(uint32_t); std::string s; int k = 0; for (uint32_t i = 0; i < 12000 && k < 12; ++i) { uint32_t v[4]; if (!ReadMem(sp + i * 4, v, 16)) break; if (v[1] < 0x10000 || v[1] & 3 || v[2] < 0x10000 || v[2] & 3 || v[3] < 0x10000 || !IsObj(v[1])) continue; UObj* fn = (UObj*)(uintptr_t)v[1]; const std::string c = ObjName(ObjClass(fn)); if (c != "Function" && c != "State") continue; const uint32_t at = fn->At<uint32_t>(0x70); const int len = fn->At<int>(0x74); if (v[3] < at || len < 0 || v[3] > at + len) continue; i += 3; ++k;
+        char b[400]; const uint32_t in = fn->At<uint32_t>(0x1c); snprintf(b, sizeof b, " %s.%s+%X on %s", IsObj(in) ? ObjName((UObj*)(uintptr_t)in).c_str() : "?", ObjName(fn).c_str(), v[3] - at, IsObj(v[2]) ? ObjName((UObj*)(uintptr_t)v[2]).c_str() : "something that is gone"); s += b; s += ";"; }
+    return s; }
 UObj* SuperOf(UObj* c) { return c ? c->At<UObj*>(F_SUPER) : nullptr; }
 bool IsA(UObj* o, const char* cls) { UObj* w = ClassOf(cls); if (!w) return false; for (UObj* c = ObjClass(o); c; c = SuperOf(c)) if (c == w) return true; return false; }
 static bool IsProp(UObj* p) { const std::string c = ObjName(ObjClass(p)); return c.size() > 8 && c.compare(c.size() - 8, 8, "Property") == 0; }

@@ -9,7 +9,7 @@ enum PostKind : uint8_t { PK_NONE, PK_DOF, PK_DOUBLE, PK_DESAT, PK_NIGHT, PK_TON
 struct ShaderInfo {
     uint64_t hash; uint8_t stage; ShaderKind kind; char name[72];
     uint16_t cbSize; int16_t wvp, l2w, screen2cam, screenT, eye;      // offsets of worldViewProj, localToWorld, screenDataToCamera, screenTransform, localEyePos (-1: not there or not read)
-    int16_t fogT, distort, softFade, bloomA, maxScale, coneEdge, coneFace; int8_t tBloom, tK, tLut, tShadowMask; PostKind post;      // what the switches need
+    int16_t fogT, distort, softFade, bloomA, maxScale, coneEdge, coneFace; int8_t tBloom, tK, tLut, tShadowMask; PostKind post; int16_t lamps, lampOn[4], lampSpot[4];      // what the switches need
     bool water;                 // water with a fixed picture in its waves (water.cpp)
     bool shadowMul;             // a shadow that darkens the finished picture and fades with the distance; the others take light away
     std::vector<ShaderVar> vars; std::vector<ShaderRes> res; std::vector<uint8_t> code;

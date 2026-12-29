@@ -8,7 +8,7 @@
 #include <map>
 #include <unordered_map>
 #include "remake.inc"
-static const int kCount = sizeof kRecipes / sizeof *kRecipes; static const char kSort[] = "r3";      // changed whenever the pictures come out differently
+static const int kCount = sizeof kRecipes / sizeof *kRecipes; static const char kSort[] = "r4";      // changed whenever the pictures come out differently
 static volatile LONG s_have[kCount], s_running = 0, s_stop = 0, s_ready = 0; static int s_wanted = -1;
 static std::wstring Dir() { return g_modDir + L"cache\\"; } static std::wstring File(int i) { const std::string n = std::string(kRecipes[i].name) + "." + kSort + ".pst"; return Dir() + std::wstring(n.begin(), n.end()); }
 // ---- the work, on a thread of its own that gives way to the game

@@ -1,4 +1,4 @@
-BioShock 2 Remastered Reborn 1.03
+BioShock 2 Remastered Reborn 1.04
 ================================
 
 Modern PC fixes and options for BioShock 2 Remastered (GOG).
@@ -43,7 +43,7 @@ there is a newer version
 (github.com/KowabungaOfficial/BioShock-2-Remastered-Reborn). Nothing else is
 sent. When there is one, the main menu asks once:
 
-  Update Available (1.03 -> 1.04)
+  Update Available (1.04 -> 1.05)
   Would you like to download and install the latest update?
   [Yes]  [No]  [Never Show Again]
 

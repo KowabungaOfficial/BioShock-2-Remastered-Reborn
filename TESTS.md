@@ -1,13 +1,33 @@
 # Tests, benchmarks and known issues
 
-Version 1.03, tested on 27 and 28 December 2026 with the GOG version of BioShock 2 Remastered (1.0.122864) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
+Version 1.04, tested on 27 and 28 December 2026 with the GOG version of BioShock 2 Remastered (1.0.122864) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
 
-What is new in [1.03](#new-in-103), [1.02](#new-in-102) and [1.01](#new-in-101) has its own tests. Everything after these three sections was tested with 1.00 and was not run again, except where they say so.
+What is new in [1.04](#new-in-104), [1.03](#new-in-103), [1.02](#new-in-102) and [1.01](#new-in-101) has its own tests. Everything after these four sections was tested with 1.00 and was not run again, except where they say so.
 
 The tests of 1.00 ran over one day, and what they found was fixed in between. After the last fixes (shadow map sizes, helmet, vertical sync, update question, the game's settings files) these were run again: the benchmarks, two stress runs, the controller test, the settings after a restart and an ordinary start. The save tests came last. The 14.7 minutes of watching for flicker, the 52 places next to the game alone, the comparison with DirectX 11 and the 470, 466 and 489 menu checks are from before them (one line has left the menu since, one has another name).
 
 The tests were run in the game itself. The mod has commands for that (see [BUILDING.txt](source/BUILDING.txt)): they load levels, move the camera the same way twice, press keys, move a test controller, count and time every picture, and take pictures to compare.
 
+
+New in 1.04
+-------
+
+| Test | Result |
+| --- | --- |
+| The ride into Pauper's Drop, the moment the Brute kills somebody, in slow motion: the brightness of the left window in 44 pictures one after the other | Fixed. Without the mod's fixes it jumps by up to 9.8 and 12.5 steps of 255 from one picture to the next in two rides, with them by 1.0 to 2.8 in five rides |
+| The same ride stopped at three moments, with and without the fixes | Passed by pictures: the panes of the railings and the steam stay behind the train's window. The arrival at Ryan Amusements was watched as well and is steady. The rides in the other levels were not looked at |
+| Diving helmet: on, off and on again | Passed by pictures |
+| 16:9, 21:9 and 32:9 with the interface at the sides: somebody on the radio, an audio diary, the sign for a new one, a goal, a hint, ADAM, the black bars of a scene, map, pause menu, crafting station, plasmid screen, combination lock, vending machine | Passed by pictures: everything is on the screen and nothing is stretched. The audio diary is as far from the edge as at 16:9 |
+| Interface Size at 50% and 150%, 16:9 and 32:9 | Fixed: at 150% audio diaries, goals and subtitles were off the screen, at 50% they floated in the middle. The weapon wheel at 150% was changed too, but not seen |
+| Combination lock on wide screens | Fixed: the sides were brighter than the middle |
+| Remade textures: the relief of the bookshelves and the rubble | Closer to 2010 now. All 36 were made again in 37 seconds. 23 of them were compared in the game with the real texture and with the untouched Remaster from the same spot |
+| All 18 levels, loaded one after the other, with the version before the last | Passed |
+| A saved game in Dionysus Park: saved, loaded, saved again, loaded again, with the same version | Passed, the pictures look the same |
+| Stress as in play, Vulkan: 3 minutes with 10 level changes, right after the 18 levels, with the same version | Passed. No crash, no fatal error of the engine. Free memory at the end 1,474 MB |
+| Stress with random settings, Vulkan: 3 minutes with 133 settings and 4 level changes | Passed at the second try. No crash, no fatal error of the engine. Free memory at the end 1,530 MB. In the first try the game ended by itself after a minute, in the ordinary way: the test had left the pause menu open and clicked on Quit. The same run with that command held back hit it again and went on to the end |
+| The same ride with DirectX 11 | Passed: 0.9 steps at most, one ride |
+| Stress with random settings, DirectX 11: 3 minutes with 135 settings and 4 level changes | Passed. No crash |
+| Every page and line of the mod's menu again, with the two new lines | Keyboard: 506 of 506 checks. Mouse: 526 of 527 in the second run. One click in the middle of the Render Scale slider did nothing; the same click then worked 12 times out of 12. In the first run 21 checks on ten neighboring lines failed, because a remote session on the PC took the mouse; the same lines passed in the second |
 
 New in 1.03
 -------

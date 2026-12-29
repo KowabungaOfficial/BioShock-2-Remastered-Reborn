@@ -11,9 +11,9 @@ static const remake::Source kSources[] = {
     {"walldirt", "GEN_WallMachinery.WallTech_dirty_d", 1024, 1024, 3}, {"peepdirt", "GEN_Doorways.GAL_peepholedoor_d", 1024, 1024, 3}, {"lampdirt", "GEN_LightFixtures.Light_ceiling_dirty_d", 1024, 1024, 3}, {"redstairs", "RED_Industrial.RED_Stairs_open_diffuse", 512, 512, 3}, {"greensteel", "ABY_GilLab.ABY_steel_pillar_D", 1024, 1024, 3},
 };
 static const remake::Recipe kRecipes[] = {
-    {"shelves", 512, 1024, 3, "B wood .36 .55 .99 .98; G 1 1 1 1 .55; N 142 106 78 1.1"}, {"shelves_s", 512, 1024, 3, "B wood .36 .55 .99 .98; G 1 1 1 1 .55; N 142 106 78 1.1"}, {"shelves_n", 512, 1024, 3, "B wood_n .36 .55 .99 .98"},
+    {"shelves", 512, 1024, 3, "B wood .36 .55 .99 .98; G 1 1 1 1 .55; N 142 106 78 1.1"}, {"shelves_s", 512, 1024, 3, "B wood .36 .55 .99 .98; G 1 1 1 1 .55; N 142 106 78 1.1"}, {"shelves_n", 512, 1024, 3, "B wood_n .36 .55 .99 .98; H .02 2.2 .3"},
     {"chewed", 1024, 1024, 3, "B strips 0 0 .5 .5; N 81 54 30 .55"}, {"chewed_n", 512, 512, 3, "P strips_n"}, {"chewed_s", 1024, 1024, 3, "B strips 0 0 .5 .5; G 1 1 1 1 0; M 39 39 38 30 30 30"},
-    {"ceilingb", 1024, 1024, 3, "B concrete; X stain 0 0 1 1 1 1.4 1.35 1.15 5 5 .8 .3 .8; M 65 62 51 20 19 17"}, {"ceilingb_s", 1024, 1024, 3, "B concrete; X stain 0 0 1 1 1 1.4 1.35 1.15 5 5 .8 .3 .8; M 65 62 51 20 19 17"}, {"ceilingb_n", 1024, 1024, 3, "B concrete_n"},
+    {"ceilingb", 1024, 1024, 3, "B concrete; X stain 0 0 1 1 1 1.4 1.35 1.15 5 5 .8 .3 .8; M 65 62 51 20 19 17"}, {"ceilingb_s", 1024, 1024, 3, "B concrete; X stain 0 0 1 1 1 1.4 1.35 1.15 5 5 .8 .3 .8; M 65 62 51 20 19 17"}, {"ceilingb_n", 1024, 1024, 3, "B concrete_n; H .03 1.25 .55"},
     {"signd", 1024, 512, 8, "B sign; E blue; W sign"}, {"banner", 1024, 512, 8, "B banner; E white; W banner"},
     {"cabinet", 512, 512, 3, "B cabinet_s; G 1 1 1 1 .6; M 123 118 105 38 38 40"}, {"shelf", 512, 512, 3, "B shelf_s; M 101 98 93 60 60 62"}, {"frame", 512, 512, 3, "B frame_s; G .5 .42 .37 1 .15; X stain 0 0 1 1 2 .85 .7 .55 2 7 .5 .3 .5; N 86 66 51 1"}, {"bench", 1024, 1024, 3, "B bench_s; M 49 35 20 27 17 22"},
     {"gurney", 1024, 1024, 3, "P gurney"}, {"suitcase", 1024, 1024, 3, "B suitcase; G 1 1 1 1.1 0; M 135 135 135 42 42 42"}, {"pillar", 1024, 1024, 3, "B pillar; X stain 0 0 1 1 2 1 .8 .7 3 7 .7 .4 .6; M 74 55 47 14 12 9"},

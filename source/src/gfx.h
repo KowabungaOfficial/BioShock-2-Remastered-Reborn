@@ -4,7 +4,7 @@
 #include "shaderinfo.h"
 enum TexRole : uint8_t { TR_NONE, TR_HDR, TR_DEPTH, TR_DEPTHCOPY, TR_SUB, TR_SUBDEPTH, TR_SUBDEPTHCOPY, TR_SMALL, TR_BLOOM, TR_DISTORT, TR_SUBDIST, TR_VELOCITY, TR_RIPPLE, TR_DOWN, TR_MASK, TR_FOG, TR_SHADOW, TR_SHADOWDEPTH, TR_SHADOW2, TR_BACKCOPY, TR_BACK, TR_WATER, TR_COUNT };
 struct TexInfo { TexRole role; uint16_t w, h, rw, rh; ID3D11Texture2D* tex; DXGI_FORMAT fmt; };
-struct BufInfo { uint32_t size; uint8_t bind; bool dyn; uint8_t* copy; void* mapped; uint32_t gen; };       // copy: constant buffers' contents as the game wrote them
+struct BufInfo { uint32_t size; uint8_t bind; bool dyn; uint8_t* copy; void* mapped; uint32_t gen, writes; };       // copy: constant buffers' contents as the game wrote them
 struct Mat { double m[4][4]; };
 struct Bound {
     ShaderInfo *vs, *ps; ID3D11VertexShader* vso; ID3D11PixelShader* pso; TexInfo *rt0, *ds; ID3D11RenderTargetView* rtv[4]; ID3D11DepthStencilView* dsv; UINT nrt;

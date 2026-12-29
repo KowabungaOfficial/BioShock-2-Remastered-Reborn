@@ -182,8 +182,8 @@ void PostRamp(Ctx* c) {
     if (InterlockedExchange(&g_rampNew, 0)) { REL(lut); plain = true; uint16_t v[256][4]; for (int i = 0; i < 256; ++i) { for (int k = 0; k < 3; ++k) { v[i][k] = g_ramp[k][i]; if (abs((int)g_ramp[k][i] - i * 257) > 200) plain = false; } v[i][3] = 65535; } if (!plain) { const bool was = g_mine; g_mine = true; lut = Picture(v, 256, 1, sizeof v, DXGI_FORMAT_R16G16B16A16_UNORM); g_mine = was; } }
     if (plain || !lut || !BackView()) return; TexInfo* t = g_tex[TR_BACK]; StateKeep k(c); if (!Need(s_pic, t->w, t->h, t->fmt)) return; ID3D11RenderTargetView* none = nullptr; c->OMSetRenderTargets(1, &none, nullptr); Common(c); c->CopyResource(s_pic.t, t->tex); Go(c, P_RAMP, {BackView()}, t->w, t->h, {s_pic.s, lut}); }
 // What is around a menu that does not fill the picture gets as dark as what is behind the menu
-void PostDim(Ctx* c, int x, int y, int w, int h) {
-    if (!c || !Start() || (w >= g_bbW && h >= g_bbH)) return; StateKeep k(c); ID3D11RenderTargetView* b = BackView(); if (!b) return; Common(c); ID3D11ShaderResourceView* none[8] = {}; c->PSSetShaderResources(0, 8, none); c->OMSetRenderTargets(1, &b, nullptr); c->OMSetBlendState(s_mul, nullptr, ~0u); c->PSSetShader(s_ps[P_FILL], nullptr, 0); for (float& v : s_c.P) v = .4f; Set(c);
+void PostDim(Ctx* c, int x, int y, int w, int h, float light) {
+    if (!c || !Start() || (w >= g_bbW && h >= g_bbH)) return; StateKeep k(c); ID3D11RenderTargetView* b = BackView(); if (!b) return; Common(c); ID3D11ShaderResourceView* none[8] = {}; c->PSSetShaderResources(0, 8, none); c->OMSetRenderTargets(1, &b, nullptr); c->OMSetBlendState(s_mul, nullptr, ~0u); c->PSSetShader(s_ps[P_FILL], nullptr, 0); for (float& v : s_c.P) v = light; Set(c);
     const int r[2][4] = {{0, 0, w < g_bbW ? x : g_bbW, h < g_bbH ? y : g_bbH}, {w < g_bbW ? x + w : 0, h < g_bbH ? y + h : 0, g_bbW, g_bbH}}; for (auto& q : r) { D3D11_VIEWPORT v = {(float)q[0], (float)q[1], (float)(q[2] - q[0]), (float)(q[3] - q[1]), 0, 1}; if (v.Width < 1 || v.Height < 1) continue; c->RSSetViewports(1, &v); c->Draw(3, 0); } }
 void PostFrame() { if (++s_sinceLost > 3) s_fresh = true; }
 bool PostJitter(float& x, float& y) {

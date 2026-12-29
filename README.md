@@ -35,7 +35,7 @@ Features
 -------
 
 - **Vulkan (DXVK):** on by default, with a switch to the game's own DirectX 11, which is also used by itself when there is no Vulkan 1.3 driver.
-- **Resolution and view:** any resolution up to 8K, ultrawide and super ultrawide without stretching, health, ammo and messages at the screen's sides, aspect ratios from 4:3 to 32:9 on any screen. Fullscreen, borderless or windowed at any refresh rate. Field of view from 60 to 120 (the game's own: 100) with a separate one for the weapon, and a lock that keeps scenes as they were made.
+- **Resolution and view:** any resolution up to 8K, ultrawide and super ultrawide without stretching, health, ammo and messages at the screen's sides, aspect ratios from 4:3 to 32:9 on any screen. Fullscreen, borderless or windowed at any refresh rate. Field of view from 60 to 120 (the game's own: 100) with a separate one for the weapon, and a lock that keeps scenes as they were made. The rim of the diving helmet around the picture has a switch.
 - **Render scale** from 50 to 200%. Only the world is drawn larger or smaller. Text, menus and the HUD always have the screen's own resolution. Nothing uses FSR.
 - **Anti-aliasing:** TAA (the default), SMAA or the game's FXAA. TAA follows the camera, people, moving things and the weapon, never touches the HUD, and takes SMAA for what it has not seen before. Sharpness can be set.
 - **Shadows:** one map of up to 8192 points for all shadows (the game's own: 1024), and each shadow gets as many more in it. Far and small ones have at least 256 points across where the game gives them 32. Soft edges with 16 samples, or edges that get softer the further a shadow is from what casts it.
@@ -43,7 +43,7 @@ Features
 - **Reflective water** as an option: pools and puddles mirror the room in front of you. Most of the game's water shows a fixed picture of some other place. It is off as it comes, the page Image Quality turns it on.
 - **Lost textures, remade:** some textures of 2010 are missing in the Remaster. The mod makes them anew out of the Remaster's own ones, so that things look much as they did then. See [below](#lost-textures-remade).
 - **Distance:** people and things keep their best models, small things, lights and effects are drawn further away, textures are loaded long before you see them, 16x texture filter.
-- **One switch each:** bloom, depth of field, fog, indoor fog, atmospheric effects, light shafts, sun rays, sun glare, heat haze, eye adaptation, color tint, radial blur, gaussian blur, blood and water on the screen, soft particles, motion blur, god rays, halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion, color grading (brightness, contrast, gamma, saturation, vibrance, temperature), head bob, weapon sway, camera shake, recoil, idle animations. One button brings the original look back.
+- **One switch each:** bloom, depth of field, fog, indoor fog, atmospheric effects, light shafts, sun rays, sun glare, heat haze, eye adaptation, color tint, radial blur, gaussian blur, blood and water on the screen, soft particles, steady glass and steam, motion blur, god rays, halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion, color grading (brightness, contrast, gamma, saturation, vibrance, temperature), head bob, weapon sway, camera shake, recoil, idle animations. One button brings the original look back.
 - **Any frame rate:** the game's speed, jumps and walking are the same from 30 to 224 fps (measured). The game moves its camera animations 30 times a second, whatever the frame rate; now they move with every picture.
 - **Controllers:** Xbox, PlayStation, Switch and most others through SDL 3, with their own button pictures in the game's style. Every button can be another one, and the pictures follow. Look speeds, response curves, dead zones, vibration strength, inverted look, A and B swapped, look centering slow, normal or off. The mouse keeps working next to a controller.
 - **Gyro aiming** with DualSense, DualShock 4, Switch and every other controller SDL reads a gyro from: always, or only while aiming (left trigger held, or zoomed in). Player space, world space, local yaw or local roll. At 1.00 you turn exactly as far as the controller. It calibrates itself, or with Calibrate Now.
@@ -65,6 +65,11 @@ The same pool with the game's fixed picture on the left and with Reflective Wate
 A counter in Dionysus Park, the frame of a sign in Inner Persephone and a door frame in Dionysus Park: on the left as the game has them, on the right with Fix Wrong Textures:
 
 ![The counter is striped patches of moss and wood in the game and cracked green stone with a wooden front with the mod; the sign has a dark frame with stray lines in the game and a bright metal one with the mod; the door frame is patches of white and brown wood in the game and dark metal and wood with grooves in the right places with the mod](images/textures2.jpg)
+
+
+The ride into Pauper's Drop, two moments, made a little brighter here. On the left as the game draws it, with a pane of the railing and the steam on top of the train's window, on the right with Steady Glass and Steam:
+
+![Two views out of a train's window: in the game a railing's pane in the lower left corner and clouds of steam shine brightly in front of the window, with the mod both are behind the dirty glass](images/train.jpg)
 
 
 A stool in Pauper's Drop and two cabinets in Inner Persephone, the same way:
@@ -130,7 +135,9 @@ Fixes
 - **Brightness** changed the colors of the whole desktop and left them changed. Now only the game's own picture gets brighter or darker.
 - **Blurred text:** every letter was one small picture, stretched to the size of the screen. Now each letter is drawn at the size it is shown at.
 - **Stuttering camera:** steps, swings and blows moved the view 30 times a second at any frame rate. Now they move with every picture.
-- **Ultrawide:** the weapon's hands were cut off at the wrists, menus and the interface stood in the wrong place after a change of the shape. The rim of the diving helmet now sits in the corners at every shape, as it does at 16:9. 16:10 and 4:3 screens lost the sides of the view.
+- **Ultrawide:** the weapon's hands were cut off at the wrists, menus and the interface stood in the wrong place after a change of the shape. The rim of the diving helmet now sits in the corners at every shape, as it does at 16:9. 16:10 and 4:3 screens lost the sides of the view. The combination lock dims the whole width of the screen, not only a 16:9 part in the middle.
+- **Interface size:** at 150% the audio diaries, subtitles, goals and the picture of whoever is on the radio stay on the screen, at 50% they stay at its edge.
+- **Glass seen from a train:** on the ride into Pauper's Drop the glass of the railings in the station jumped from dark to bright, one pane after the other. The game draws a train's windows as one piece and puts them in line with other glass by the middle of the train, which is behind you. Whatever came nearer than that was drawn over the windows. While you sit in a train, its windows are now drawn last. At the same moment the light on the steam in front of the railings went out at once, because the game gives each cloud only the lamps that reach its middle. That light now fades in and out. The rides in the other levels have the same trains and the same fix. The switch is Steady Glass and Steam on the page Effects.
 - **Vertical sync** also works with a graphics driver that is told not to wait for the screen: the mod then waits by itself.
 - **Alt+Tab, minimizing and Alt+Enter** work in every display mode. Borderless is the default, so the desktop keeps its size and colors.
 - **Alt+F4 and the X of the window** close the game. Without the mod they do nothing.
@@ -149,10 +156,10 @@ In the game: Options, then Reborn Options, in the main menu or the pause menu.
 | Display | Display mode, resolution, refresh rate, aspect ratio, vertical sync, frame rate limit, renderer, performance display |
 | Image Quality | Render scale, anti-aliasing, TAA sharpness, sharpening, texture filtering, draw distance, best models, keep textures loaded, fix wrong textures, remake lost textures, reflections, water ripples, reflective water and its strength, deep color |
 | Shadows and Lighting | Shadow resolution, edges, softness, detailed far shadows, ambient occlusion, screen space reflections |
-| Effects | Bloom, depth of field, fog, indoor fog, atmosphere, light shafts, sun rays, sun glare, heat haze, eye adaptation, color tint, radial and gaussian blur, blood on the screen, soft particles, motion blur, god rays |
+| Effects | Bloom, depth of field, fog, indoor fog, atmosphere, light shafts, sun rays, sun glare, heat haze, eye adaptation, color tint, radial and gaussian blur, blood on the screen, soft particles, steady glass and steam, motion blur, god rays |
 | Lens and Film | Halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion |
 | Color | Color grading, brightness, contrast, gamma, saturation, vibrance, temperature, restore the original look |
-| Camera and Interface | Field of view, weapon field of view, cutscene lock, look centering, idle animations, head bob, weapon sway, camera shake, recoil and its strength, interface at the sides and its size |
+| Camera and Interface | Field of view, weapon field of view, cutscene lock, look centering, idle animations, head bob, weapon sway, camera shake, recoil and its strength, diving helmet, interface at the sides and its size |
 | Controller | Button prompts, button layout, swap A and B, look speeds, response curve, dead zones, vibration, aim assist, raw mouse |
 | Gyro Aiming | When, sensitivity, space, slower with a narrow view, smoothing, calibrate now |
 | Game and Updates | Startup movies, quick start, save backups, smooth camera animations, spears that pin bodies, loot that follows your needs, look for updates |

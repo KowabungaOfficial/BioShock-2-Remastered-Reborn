@@ -19,6 +19,8 @@ constexpr unsigned LetterAt = 0x1107c81a, LetterSmall = 0x1107c820, LetterShape 
 // ---- effects
 constexpr unsigned Emit = 0x10ac5610, MeshSection = 0x109ce770;
 // ---- what is left out with the distance: a thing's own distance, and the lights'
+constexpr unsigned SeeThrough = 0x10c0c0a0;      // a part that is seen through gets its place in the order of drawing
+constexpr unsigned HelmetShown = 0x10d1f70d;      // "is the helmet to be shown", where the player's settings say no
 constexpr unsigned Proxy = 0x10bb9180, ProxyRead = 0x10bb91dd, LightFar = 0x10c144e7;
 // ---- searching containers again
 constexpr unsigned CanReRoll = 0x10dbf420;

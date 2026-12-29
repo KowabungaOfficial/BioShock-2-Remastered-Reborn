@@ -139,6 +139,7 @@ static void __fastcall Hk_Node(UObj* n) {
 // The diving helmet around the view is a thing in front of the camera, drawn with the field of view of the hands. Its window fits a 16:9 screen: on a wide
 // one the rim would cover the sides, on a narrow one the top, and with a wider view of the hands it would come in from all sides. It grows with them.
 void HelmetTick() {
+    { static uint8_t* at = G<uint8_t*>(A::HelmetShown); static const bool ok = at[-4] == 0xF6 && at[-2] == 0x7C && at[0] == 0x74 && at[1] == 0x09; static int is = 1; const int want = g_cfg.helmet != 0; if (ok && is != want) { const uint8_t b = want ? 0x74 : 0xEB; if (WriteMem(at, &b, 1)) is = want; } }      // the game asks a setting of its own here that is in none of its menus: "no" is taken for granted
     extern UObj* Player(); static Field pw, he, sc, fd; UObj* p = Player(); if (!p) return; if (!sc.size) { pw = FieldIn("Controller", "Pawn"); he = FieldIn("ShockPlayer", "Helmet"); sc = FieldIn("Actor", "DrawScale3D"); fd = FieldIn("PlayerController", "DefaultForegroundFOV"); }
     if (!pw.ok() || !he.ok() || !sc.ok() || !fd.ok()) return; UObj* q = p->At<UObj*>(pw.off); if (!q || !IsA(q, "ShockPlayer")) return; UObj* h = q->At<UObj*>(he.off); if (!h || !IsA(h, "Helmet")) return;
     const float d = p->At<float>(fd.off); const double f = g_cfg.weaponFov > 0 && d > 1 && d < 170 ? Tn(g_cfg.weaponFov) / Tn(d) : 1; const float y = (float)(f * std::max(1.f, s_shape)), z = (float)(f * std::max(1.f, 1 / std::max(.1f, s_shape)));

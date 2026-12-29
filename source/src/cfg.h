@@ -25,7 +25,7 @@ struct Settings {
     // Camera
     float fov = 100.f, weaponFov = 0.f; int fovLock = 0; int autoCenter = 1, idleZoom = 1, headBob = 1, weaponSway = 1, camShake = 1, viewKick = 1; float recoil = 1.f;      // how far the view kicks
     // Picture layout
-    int hudSides = 1, uiKeep = 1, sharpText = 1; float hudScale = 1.f;
+    int hudSides = 1, uiKeep = 1, sharpText = 1, helmet = 1, steadyGlass = 1; float hudScale = 1.f;
     // Controller
     int pad = 1, padPrompts = 0, padSwapAB = 0, padMapLo = 0x76543210, padMapHi = (int)0xfedcba98, padInvertY = 0, rawMouse = 1; float padSensX = 1.f, padSensY = 1.f; int padCurve = 1; float padDeadL = 0.12f, padDeadR = 0.10f, padDeadT = 0.12f; float rumble = 1.f; int aimAssist = 1;
     int gyro = 0; float gyroSens = 1.f, gyroVert = 1.f; int gyroSpace = 0, gyroAimScale = 1, gyroInvertX = 0, gyroInvertY = 0; float gyroSmooth = 0.f;

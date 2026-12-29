@@ -47,7 +47,20 @@ static int WINAPI Hk_BinkCopy(uint8_t* bink, uint8_t* to, int pitch, uint32_t h,
 // Brightness. The game changes the color curves of the whole desktop for it, and leaves them changed: a calibrated screen loses its profile. The curve is kept here and put on the game's own picture.
 WORD g_ramp[3][256]; volatile LONG g_rampNew = 0;
 static BOOL WINAPI Hk_SetRamp(HDC, LPVOID r) { if (!r) return FALSE; if (memcmp(g_ramp, r, sizeof g_ramp)) { memcpy(g_ramp, r, sizeof g_ramp); InterlockedExchange(&g_rampNew, 1); if (g_cfg.dbgLog) Log("Brightness curve: %u %u %u %u %u", g_ramp[0][0], g_ramp[0][64], g_ramp[0][128], g_ramp[0][192], g_ramp[0][255]); } return TRUE; }
+// What is seen through is drawn from far to near, by the middle of each thing. The middle of a train is far behind somebody who stands at its front window: whatever outside came nearer than that was drawn later than the window
+// and lay on top of it. In the arrivals by train the panes of a station's railings popped up that way, one after the other. While the eye is inside, a train's windows come last. (The engine sorts by a group first, the highest one being drawn first, then by the distance.)
+// tests: what is seen through in one picture, in the order it is drawn
+#include <algorithm>
+#include <vector>
+volatile LONG g_orderWant = 0; struct Ordered { UObj* a; int group; float d, r; }; static std::vector<Ordered> s_order; static LONG s_orderOf = 0; extern volatile LONG g_frameNo;
+static void OrderNote(uint8_t* part, uint8_t* thing) { if (g_orderWant == 1) { s_order.clear(); s_orderOf = g_frameNo; g_orderWant = 2; } if (g_orderWant != 2) return; if (g_frameNo != s_orderOf || s_order.size() > 3000) { g_orderWant = 0; return; } s_order.push_back({*(UObj**)thing, *(int*)(part + 0x50), *(float*)(part + 0x2c), *(float*)(thing + 0x16c)}); }
+void OrderWrite(FILE* f) { g_orderWant = 1; for (int i = 0; i < 200 && g_orderWant; ++i) Sleep(1); auto l = s_order; std::stable_sort(l.begin(), l.end(), [](const Ordered& a, const Ordered& b) { return a.group != b.group ? a.group > b.group : a.d > b.d; }); static const Field sm = FieldIn("Actor", "StaticMesh"); bool IsObj(uint32_t); for (auto& o : l) if (IsObj((uint32_t)(uintptr_t)o.a)) fprintf(f, "  %d %.0f r%.0f %s %s\n", o.group, o.d, o.r, ObjName(o.a).c_str(), ObjName(o.a->At<UObj*>(sm.off)).c_str()); }
+static uint8_t* (__fastcall* o_SeeThrough)(uint8_t*, void*, uint8_t*, uint8_t*); volatile LONG g_trainGlass = 0;
+static uint8_t* __fastcall Hk_SeeThrough(uint8_t* part, void* e, uint8_t* view, uint8_t* thing) {
+    uint8_t* r = o_SeeThrough(part, e, view, thing); if (g_orderWant) OrderNote(part, thing); const float *eye = (const float*)(view + 0x310), *lo = (const float*)(thing + 0x24), *hi = lo + 3; if (!thing[0x3c] || !g_cfg.steadyGlass) return r; for (int i = 0; i < 3; ++i) if (!(eye[i] > lo[i] && eye[i] < hi[i])) return r;
+    static const Field sm = FieldIn("Actor", "StaticMesh"); UObj* a = *(UObj**)thing; UObj* m = a && sm.ok() ? a->At<UObj*>(sm.off) : nullptr; if (!m || !IsA(a, "Mover") || [](std::string s) { for (char& c : s) c = (char)tolower(c); return s; }(ObjName(m)).find("metroset_train") == std::string::npos) return r;
+    *(int*)(part + 0x50) = -0x10000; InterlockedIncrement(&g_trainGlass); return r; }
 void FixesEarly() {
     static void *was = nullptr, *w2 = nullptr; HMODULE m = GetModuleHandleW(nullptr); if (!IatHook(m, "d3d9.dll", "Direct3DCreate9", (void*)&Hk_Create9, &was)) Log("Direct3D 9 is not asked for");
     IatHook(m, "bink2w32.dll", "_BinkCopyToBuffer@28", (void*)&Hk_BinkCopy, (void**)&o_BinkCopy); IatHook(m, "GDI32.dll", "SetDeviceGammaRamp", (void*)&Hk_SetRamp, &w2);
-    GameCodeHook(G(A::Free), (void*)&Hk_Free, (void**)&o_Free, "memory that is given back"); GameCodeHook(G(A::CanReRoll), (void*)&Hk_CanReRoll, (void**)&o_CanReRoll, "searching again"); }
+    GameCodeHook(G(A::Free), (void*)&Hk_Free, (void**)&o_Free, "memory that is given back"); GameCodeHook(G(A::CanReRoll), (void*)&Hk_CanReRoll, (void**)&o_CanReRoll, "searching again"); GameCodeHook(G(A::SeeThrough), (void*)&Hk_SeeThrough, (void**)&o_SeeThrough, "the order of what is seen through"); }

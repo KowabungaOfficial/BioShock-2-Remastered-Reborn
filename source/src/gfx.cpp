@@ -64,7 +64,7 @@ static HRESULT (SM *o_Present)(IDXGISwapChain*, UINT, UINT); static HRESULT (SM 
 static HRESULT (SM *o_SetFull)(IDXGISwapChain*, BOOL, IDXGIOutput*); static HRESULT (SM *o_ResizeTarget)(IDXGISwapChain*, const DXGI_MODE_DESC*);
 
 // ------------------------------------------------------------------ one frame written down (command "cap")
-static FILE* s_cap; static int s_capDraw, s_capStop = -1, s_capConst = 0; static volatile LONG s_capWanted = 0;
+static FILE* s_cap; static int s_capDraw, s_capStop = -1, s_capConst = 0; static uint32_t s_capVerts = 0; static volatile LONG s_capWanted = 0;
 struct Layout { std::vector<D3D11_INPUT_ELEMENT_DESC> e; }; static Known<Layout> s_layouts;
 bool LayoutPosition(ID3D11InputLayout* il, UINT* slot, UINT* off, DXGI_FORMAT* f) {
     Layout* l = s_layouts.Get(il); if (!l) return false; UINT at[8] = {};
@@ -96,6 +96,8 @@ static void CapDraw(Ctx* c, const char* what, UINT n, UINT first, INT base) {
     ID3D11ShaderResourceView* v[12] = {}; c->PSGetShaderResources(0, 12, v); for (int k = 0; k < 12; ++k) if (v[k]) { Tex(v[k], b, 96); fprintf(s_cap, " %d=%s", k, b); v[k]->Release(); }
     if (s_capConst == 3) { extern void DrawnBy(FILE*); DrawnBy(s_cap); fprintf(s_cap, "\n      by"); uint32_t* sp = (uint32_t*)__builtin_frame_address(0); int k = 0; for (int i2 = 0; i2 < 900 && k < 14; ++i2) { uint32_t w; if (!ReadMem((uint32_t)(uintptr_t)(sp + i2), &w, 4)) break; const uint32_t a = w - g_delta; if (a > A::CodeFrom && a < A::CodeTo) { uint8_t q3[7]; if (ReadMem(w - 7, q3, 7) && (q3[2] == 0xE8 || (q3[5] == 0xFF && (q3[6] & 0x38) == 0x10) || (q3[4] == 0xFF && (q3[5] & 0x38) == 0x10) || (q3[1] == 0xFF && (q3[2] & 0x38) == 0x10))) { fprintf(s_cap, " %08X", a); ++k; } } } }
     fprintf(s_cap, "\n");
+    if (s_capVerts && g_b.ps && (uint32_t)g_b.ps->hash == s_capVerts && g_b.vb[0] && g_b.stride[0] >= 12 && n < 3000) {      // tests: the corner points
+        const UINT st = g_b.stride[0], m = n * 4 / 6; D3D11_BUFFER_DESC q = {st * m, D3D11_USAGE_STAGING, 0, D3D11_CPU_ACCESS_READ, 0, 0}; ID3D11Buffer* z = nullptr; if (SUCCEEDED(o_CreateBuffer(g_dev, &q, nullptr, &z)) && z) { const UINT at = g_b.voff[0] + base * st; D3D11_BOX x = {at, 0, 0, at + st * m, 1, 1}; o_CopySub(c, z, 0, 0, 0, 0, g_b.vb[0], 0, &x); D3D11_MAPPED_SUBRESOURCE mp; if (SUCCEEDED(o_Map(c, z, 0, D3D11_MAP_READ, 0, &mp))) { for (UINT k = 0; k < m; ++k) { const float* w = (const float*)((const uint8_t*)mp.pData + k * st); fprintf(s_cap, "        corner %u:", k); for (UINT h = 0; h < st / 4; ++h) fprintf(s_cap, h < st / 4 - 1 ? " %.3f" : " %08X", h < st / 4 - 1 ? w[h] : 0.f); fprintf(s_cap, " %08X\n", ((const uint32_t*)w)[st / 4 - 1]); } o_Unmap(c, z, 0); } z->Release(); } }
     if (s_capConst == 1 || (s_capConst == 2 && i == s_capStop)) for (int s = 0; s < 2; ++s) { ShaderInfo* q = s ? g_b.ps : g_b.vs; BufInfo* cb = s ? g_b.pscb : g_b.vscb; if (!q || !cb || !cb->copy) continue;
         for (auto& w : q->vars) if (w.used && w.off + w.size <= (int)cb->size) { fprintf(s_cap, "        %s %s", s ? "p" : "v", w.name); for (int k = 0; k < w.size / 4 && k < 20; ++k) fprintf(s_cap, " %g", ((float*)(cb->copy + w.off))[k]); fprintf(s_cap, "\n"); } }
 }
@@ -106,7 +108,7 @@ static void CapAfter(Ctx* c) {
     ID3D11ShaderResourceView* s[4] = {}; c->PSGetShaderResources(0, 4, s); for (int i = 0; i < 4; ++i) if (s[i]) { ID3D11Resource* r = nullptr; s[i]->GetResource(&r); if (r) { SaveTexture(r, (g_modDir + L"cap_t" + std::to_wstring(i) + L".bmp").c_str(), 1920, nullptr); r->Release(); } s[i]->Release(); }
 }
 void CaptureCommand(FILE* f, const std::string& line) {        // cap [draw|-1] [constants: 1 all, 2 that draw]
-    int stop = -1, k = 0; sscanf(line.c_str(), "%*s %d %d", &stop, &k); s_capStop = stop; s_capConst = k; InterlockedExchange(&s_capWanted, 1);
+    int stop = -1, k = 0; unsigned vh = 0; sscanf(line.c_str(), "%*s %d %d %x", &stop, &k, &vh); s_capVerts = vh; s_capStop = stop; s_capConst = k; InterlockedExchange(&s_capWanted, 1);
     for (int i = 0; i < 200 && s_capWanted; ++i) Sleep(25); fprintf(f, s_capWanted ? "no frame\n" : "written\n");
 }
 void CapNote(const char* t) { if (s_cap) fprintf(s_cap, "== %s\n", t); }
@@ -152,6 +154,11 @@ static inline bool Additive(const D3D11_RENDER_TARGET_BLEND_DESC& q) { return q.
 // ------------------------------------------------------------------ the switches: a constant of the engine's own shader is another one for this draw
 static void Patch(Ctx* c, ID3D11Buffer* o, BufInfo* b, int off, float v) {
     if (!b || !b->copy || !o || off < 0 || off + 4 > (int)b->size) return; float& at = *(float*)(b->copy + off); if (at == v) return; const float was = at; at = v; D3D11_MAPPED_SUBRESOURCE m; g_mine = true; if (SUCCEEDED(o_Map(c, o, 0, D3D11_MAP_WRITE_DISCARD, 0, &m))) { memcpy(m.pData, b->copy, b->size); o_Unmap(c, o, 0); } g_mine = false; (void)was; }
+// The lamps that light a cloud of smoke or steam (effects.cpp): what the game wrote is kept, as one writing can serve several draws
+static void Lamps(Ctx* c) {
+    ShaderInfo* v = g_b.vs; BufInfo* b = g_b.vscb; if (!b || !b->copy || !g_b.vscbo || v->lamps + 320 > (int)b->size) return; static ID3D11Buffer* of = nullptr; static uint32_t at = 0; static float was[88]; float now[88];
+    auto Go = [&](float* q, bool out) { auto M = [&](float* x, int o, int n) { if (out) memcpy(b->copy + o, x, n); else memcpy(x, b->copy + o, n); }; M(q, v->lamps, 320); for (int i = 0; i < 4; ++i) { M(q + 80 + i, v->lampOn[i], 4); M(q + 84 + i, v->lampSpot[i], 4); } };
+    if (of != g_b.vscbo || at != b->writes) { of = g_b.vscbo; at = b->writes; Go(was, false); } memcpy(now, was, sizeof now); extern bool LampsNow(float* q); if (!LampsNow(now)) return; Go(now, true); D3D11_MAPPED_SUBRESOURCE m; g_mine = true; if (SUCCEEDED(o_Map(c, g_b.vscbo, 0, D3D11_MAP_WRITE_DISCARD, 0, &m))) { memcpy(m.pData, b->copy, b->size); o_Unmap(c, g_b.vscbo, 0); } g_mine = false; }
 extern ID3D11PixelShader* g_shadowPs; static bool s_shadowSet = false;
 static std::vector<D3D11_VIEWPORT> s_tiles; int g_tileMiss = 0, g_tileHit = 0;      // the parts of the shadow atlas drawn since it was cleared
 static void ShadowTile() { extern std::map<int, int> g_tileSizes; const D3D11_VIEWPORT& v = g_b.vp; if (g_cfg.dbgRemote) ++g_tileSizes[(int)v.Width]; for (auto& t : s_tiles) if (t.TopLeftX == v.TopLeftX && t.TopLeftY == v.TopLeftY && t.Width == v.Width && t.Height == v.Height) return; if (s_tiles.size() > 64) s_tiles.clear(); s_tiles.erase(std::remove_if(s_tiles.begin(), s_tiles.end(), [&](const D3D11_VIEWPORT& t) { return t.TopLeftX < v.TopLeftX + v.Width && v.TopLeftX < t.TopLeftX + t.Width && t.TopLeftY < v.TopLeftY + v.Height && v.TopLeftY < t.TopLeftY + t.Height; }), s_tiles.end()); s_tiles.push_back(v); }
@@ -178,6 +185,7 @@ static bool Switches(Ctx* c) {      // false: this draw is what a switch turns o
     if (p && p->post) { switch (p->post) { case PK_DOF: if (!q.dof) return false; break; case PK_DOUBLE: if (!q.gaussBlur) return false; break; case PK_DESAT: case PK_NIGHT: case PK_TONE: if (!q.tint) return false; break; case PK_RADIAL: if (!q.radialBlur) return false; break; default: break; } }
     // Fog is worked out for each point of a thing, and for what lies behind the edge of a foggy place (a sheet over the edge, by the depth) in the pixel shader
     if (!q.fog || !q.indoorFog) { extern bool FogIsIndoor(const float* transform); auto off = [&](ShaderInfo* i, ID3D11Buffer* o, BufInfo* b) { if (!i || i->fogT < 0 || !b || !b->copy) return; const float* t = (const float*)(b->copy + i->fogT); if (t[2] != 0 && !(FogIsIndoor(t) ? q.indoorFog : q.fog)) Patch(c, o, b, i->fogT + 8, 0.f); }; off(v, g_b.vscbo, g_b.vscb); off(p, g_b.pscbo, g_b.pscb); }
+    if (v && v->lamps >= 0 && q.steadyGlass) Lamps(c);
     if (p) {
         if (p->kind == SK_SHADOWTEST && q.shadowSoft && g_shadowPs && p->Tex("s_shadowBuffer") == 2) SoftShadow(c);
         if (!q.lightShafts || !q.sunRays || !q.atmosphere) { extern int BeamKind(); const int k = BeamKind(); if ((k == 1 && !q.lightShafts) || (k == 2 && !q.sunRays) || (k == 3 && !q.atmosphere) || (!q.lightShafts && !k && LightCone())) return false; }
@@ -308,7 +316,7 @@ static HRESULT SM Hk_Map(Ctx* c, ID3D11Resource* r, UINT s, D3D11_MAP t, UINT f,
     if (b && b->copy) { b->mapped = m->pData; m->pData = b->copy; }      // constants: the game writes to the mod's copy, which goes on to the card
     return hr;
 }
-static void SM Hk_Unmap(Ctx* c, ID3D11Resource* r, UINT s) { if (!g_mine) { BufInfo* b = s_bufs.Get(r); if (b && b->mapped) { memcpy(b->mapped, b->copy, b->size); b->mapped = nullptr; } } o_Unmap(c, r, s); }
+static void SM Hk_Unmap(Ctx* c, ID3D11Resource* r, UINT s) { if (!g_mine) { BufInfo* b = s_bufs.Get(r); if (b && b->mapped) { memcpy(b->mapped, b->copy, b->size); b->mapped = nullptr; ++b->writes; } } o_Unmap(c, r, s); }
 static ID3D11Texture2D* s_hudDepth; static ID3D11DepthStencilView* s_hudDsv;
 static ID3D11DepthStencilView* HudDepth(ID3D11DepthStencilView* d) {     // the menus and the HUD use the depth buffer's stencil for their masks: it has to have the picture's size
     TexInfo* t = ViewTex(d); if (!t || t->role != TR_DEPTH || (t->rw == t->w && t->rh == t->h)) return d;

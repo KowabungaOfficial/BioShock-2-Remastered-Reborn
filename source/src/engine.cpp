@@ -34,11 +34,12 @@ void EngineCall(void (*f)()) { s_call = f; for (int i = 0; i < 1000 && s_call; +
 
 // ------------------------------------------------------------------ names and objects
 std::string NameOf(uint32_t idx, uint32_t num) {
-    uint32_t t = GV<uint32_t>(A::Names), e = 0; wchar_t w[64]; if (!t || !ReadMem(t + idx * 4, &e, 4) || !e || !ReadMem(e + 16, w, sizeof w)) return "?"; w[63] = 0; std::string s; for (int i = 0; w[i]; ++i) s += (char)w[i]; if (num) s += "_" + std::to_string(num - 1); return s; }
+    uint32_t t = GV<uint32_t>(A::Names), e = 0; wchar_t w[64]; if (!t || !ReadMem(t + idx * 4, &e, 4) || !e || (!ReadMem(e + 16, w, sizeof w) && [&] { for (int i = 0; i < 64; ++i) if (!ReadMem(e + 16 + i * 2, w + i, 2)) return i == 0; else if (!w[i]) return false; return false; }())) return "?"; w[63] = 0; std::string s; for (int i = 0; w[i]; ++i) s += (char)w[i]; if (num) s += "_" + std::to_string(num - 1); return s; }
 std::string ObjName(UObj* o) { return o ? NameOf(o->At<uint32_t>(0x28), o->At<uint32_t>(0x2c)) : "None"; }
 UObj* ObjClass(UObj* o) { return o ? o->At<UObj*>(0x30) : nullptr; }
 static uint32_t s_objs = 0;
 UObj** Objects(int* n) {       // the engine's list of all objects
+    if (!s_objs && GV<int>(A::ObjectList + 4) > 0 && GV<int>(A::ObjectList + 8) >= GV<int>(A::ObjectList + 4) && GV<UObj**>(A::ObjectList)) s_objs = A::ObjectList;
     if (!s_objs) { UObj* r = RenderConfig(); if (!r) return nullptr; const uint32_t ix = r->At<uint32_t>(4); for (uint32_t a = A::DataFrom; a < A::DataTo; a += 4) { const uint32_t p = GV<uint32_t>(a); uint32_t v; if (p > 0x10000 && !(p & 3) && ReadMem(p + ix * 4, &v, 4) && v == (uint32_t)(uintptr_t)r) { s_objs = a; Log("Objects at x%08X", a); break; } } if (!s_objs) return nullptr; }
     *n = GV<int>(s_objs + 4); return GV<UObj**>(s_objs); }
 void ObjList(FILE* f, const std::string& what, const std::string& cls, int most) {
@@ -65,7 +66,7 @@ static void __fastcall Hk_TurnBare(void* loop) {
     const DWORD t = GetTickCount(); if (t - g_lastTurn > 500) g_turnsSince = 0; else ++g_turnsSince; g_lastTurn = t; o_Turn(loop); }
 void EngineBare() { GameCodeHook(G(A::MainLoop), (void*)&Hk_TurnBare, (void**)&o_Turn, "the main loop"); }
 void EngineEarly() {
-    GameCfgEarly(); CrashesEarly(); VisualEarly(); { void MaterialsEarly(); MaterialsEarly(); void LootEarly(); LootEarly(); } GfxEngine(); DisplayEarly(); CameraEarly(); MenuEarly(); UiEarly(); EffectsEarly(); ApplyEarly(); InputEarly(); TextEarly();
+    GameCfgEarly(); CrashesEarly(); VisualEarly(); { void MaterialsEarly(); MaterialsEarly(); void LootEarly(); LootEarly(); } { void OriginalEarly(), ProgramsEarly(); if (g_cfg.textures || g_cfg.dbgRemote) OriginalEarly(); if (g_cfg.textures == 2 || g_cfg.dbgRemote) ProgramsEarly(); } GfxEngine(); DisplayEarly(); CameraEarly(); MenuEarly(); UiEarly(); EffectsEarly(); ApplyEarly(); InputEarly(); TextEarly();
     GameCodeHook(G(A::MainLoop), (void*)&Hk_Turn, (void**)&o_Turn, "the main loop");
 }
 

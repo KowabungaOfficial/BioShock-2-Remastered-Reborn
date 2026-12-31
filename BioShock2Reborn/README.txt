@@ -1,4 +1,4 @@
-BioShock 2 Remastered Reborn 1.05
+BioShock 2 Remastered Reborn 1.06
 ================================
 
 Modern PC fixes and options for BioShock 2 Remastered (GOG).
@@ -43,7 +43,7 @@ there is a newer version
 (github.com/KowabungaOfficial/BioShock-2-Remastered-Reborn). Nothing else is
 sent. When there is one, the main menu asks once:
 
-  Update Available (1.05 -> 1.06)
+  Update Available (1.06 -> 1.07)
   Would you like to download and install the latest update?
   [Yes]  [No]  [Never Show Again]
 
@@ -56,14 +56,40 @@ sent. When there is one, the main menu asks once:
 Nothing is ever downloaded or installed without your Yes.
 
 
+THREE LOOKS
+-----------
+Reborn Options, Image Quality, Textures. A new choice needs a restart of the
+game, and the menu asks before it does that. Saved games go with all three.
+
+  Reborn            the Remaster with every wrong texture put right and all
+                    the textures of this mod
+  Remaster          the Remaster's own textures. Things that wear the wrong
+                    one are pointed to the right one in the game's own files.
+                    The mossy columns, arches and broken counters of Dionysus
+                    Park stay as they are
+  Original 2010     the old game's textures, materials, models, characters,
+                    weapons, lamps, light and effects, read out of your own
+                    copy of BioShock 2 (2010)
+
+For Original 2010 that game has to be on the same PC. The mod looks next to
+the Remaster and where GOG and Steam have it installed. For any other folder
+write a line into BioShock2Reborn\BioShock2Reborn.ini under [Graphics]:
+
+  originalGame=D:\Games\BioShock 2
+
+If it is not there, the menu says so and the game looks like Reborn. None of
+its files is changed, and none of them is in this download.
+
+
 MISSING AND FIXED TEXTURES
 --------------------------
 Some textures of the BioShock 2 of 2010 are missing in the Remaster, and others
 no longer fit its shapes. The mod brings 36 textures for them in
 BioShock2Reborn\textures, made from the Remaster's own ones to look like those
-of 2010. Nothing has to be made on your PC. You do not need the game of 2010,
-and none of its pictures are in this download. To turn them off: page Image
-Quality, Remake Lost Textures.
+of 2010. The hard line across the arm of the splicer in the evening dress, which
+both games have, is gone too. Nothing has to be made on your PC. You do not need
+the game of 2010, and none of its pictures are in this download. They belong to
+the choice Reborn. To play without them, choose Remaster.
 
 
 SAVED GAMES
@@ -78,8 +104,8 @@ WHEN SOMETHING IS WRONG
 -----------------------
   No picture with Vulkan    the next start uses DirectX 11 by itself. To choose
                             it: page Display, Renderer
-  A setting went wrong      delete BioShock2Reborn\BioShock2Reborn.ini, or press
-                            Restore the Original Look on the page Color
+  A setting went wrong      press Restore Defaults on its page, or delete
+                            BioShock2Reborn\BioShock2Reborn.ini
   What the mod did          BioShock2Reborn\BioShock2Reborn.log
 
 

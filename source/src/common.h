@@ -18,8 +18,8 @@
 #include <vector>
 
 #define BSR_NAME    "BioShock 2 Remastered Reborn"
-#define BSR_VERSION "1.05"
-#define BSR_VERSION_W L"1.05"
+#define BSR_VERSION "1.06"
+#define BSR_VERSION_W L"1.06"
 #define BSR_EXE_TIME 0x5bd0f944
 #define BSR_EXE_SIZE 0x1fd9000
 

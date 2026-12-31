@@ -1,6 +1,6 @@
 # BioShock 2 Remastered Reborn
 
-BioShock 2 Remastered (GOG) on modern PCs: Vulkan through DXVK, 4K, 8K and ultrawide, any frame rate, a FOV slider up to 120, render scale, a new TAA, SMAA, sharper and softer shadows, ambient occlusion, one switch for every effect, ten new pages inside the game's own Options menu, support for almost every controller with button prompts to match and gyro aiming, backups of the last five saves, an update check that asks first, and fixes for crashes and stutter.
+BioShock 2 Remastered (GOG) on modern PCs: Vulkan through DXVK, 4K, 8K and ultrawide, any frame rate, a FOV slider up to 120, render scale, a new TAA, SMAA, sharper and softer shadows, ambient occlusion, one switch for every effect, three looks to choose from (Reborn, the remaster's own and the one of 2010), ten new pages inside the game's own Options menu, support for almost every controller with button prompts to match and gyro aiming, backups of the last five saves, an update check that asks first, and fixes for crashes and stutter.
 
 > [!WARNING]
 > Claude was used to do a lot of this work.
@@ -41,15 +41,24 @@ Features
 - **Shadows:** one map of up to 8192 points for all shadows (the game's own: 1024), and each shadow gets as many more in it. Far and small ones have at least 256 points across where the game gives them 32. Soft edges with 16 samples, or edges that get softer the further a shadow is from what casts it.
 - **Lighting:** ambient occlusion and screen space reflections as an addition, reflections at full size, sixteen bits for each color so that dark rooms and fog have no bands.
 - **Reflective water** as an option: pools and puddles mirror the room in front of you. Most of the game's water shows a fixed picture of some other place. It is off as it comes, the page Image Quality turns it on.
-- **Missing and fixed textures:** some textures of 2010 are missing in the Remaster, and others no longer fit its shapes. The mod brings 36 textures for them, made from the Remaster's own and faithful to the originals in material, color and wear. See [below](#missing-and-fixed-textures).
+- **Three looks to choose from,** with the option Textures at the top of the page Image Quality:
+    - **Reborn** (the default): the Remaster with every wrong texture put right and all the textures of this mod.
+    - **Remaster:** the Remaster's own textures. Things that wear the wrong one, or none, are only pointed to the right one in the game's own files. The mossy columns, arches and broken counters of Dionysus Park stay as they are, because the game has only clean, bright ones that fit. None of this mod's textures are used.
+    - **Original 2010:** the world as in the old game, with its textures, materials, models, characters, weapons, lamps, stored light and effects, Minerva's Den included. It is read out of your own copy of BioShock 2 (2010), so that game has to be on the same PC. With another choice everything is as before, and your saved games go with all three. See [Good to know](#good-to-know).
+- **Missing and fixed textures** (Reborn): some textures of 2010 are missing in the Remaster, and others no longer fit its shapes. The mod brings 36 textures for them, made from the Remaster's own and faithful to the originals in material, color and wear. It also takes away the hard line across the arm of one of the splicers, which both games have. See [below](#missing-and-fixed-textures).
 - **Distance:** people and things keep their best models, small things, lights and effects are drawn further away, textures are loaded long before you see them, 16x texture filter.
-- **One switch each:** bloom, depth of field, fog, indoor fog, atmospheric effects, light shafts, sun rays, sun glare, heat haze, eye adaptation, color tint, radial blur, gaussian blur, blood and water on the screen, soft particles, steady glass and steam, motion blur, god rays, halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion, color grading (brightness, contrast, gamma, saturation, vibrance, temperature), head bob, weapon sway, camera shake, recoil, idle animations. One button brings the original look back.
+- **One switch each:** bloom, depth of field, fog, indoor fog, atmospheric effects, light shafts, sun rays, sun glare, heat haze, eye adaptation, color tint, radial blur, gaussian blur, blood and water on the screen, soft particles, steady glass and steam, motion blur, god rays, halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion, color grading (brightness, contrast, gamma, saturation, vibrance, temperature), head bob, weapon sway, camera shake, recoil, idle animations. Whatever you do not want can be switched off by itself, and Restore Defaults on each page brings the mod's own values back.
 - **Any frame rate:** the game's speed, jumps and walking are the same from 30 to 224 fps (measured). The game moves its camera animations 30 times a second, whatever the frame rate; now they move with every picture.
 - **Controllers:** Xbox, PlayStation, Switch and most others through SDL 3, with their own button pictures in the game's style. Every button can be another one, and the pictures follow. Look speeds, response curves, dead zones, vibration strength, inverted look, A and B swapped, look centering slow, normal or off. The mouse keeps working next to a controller.
 - **Gyro aiming** with DualSense, DualShock 4, Switch and every other controller SDL reads a gyro from: always, or only while aiming (left trigger held, or zoomed in). Player space, world space, local yaw or local roll. At 1.00 you turn exactly as far as the controller. It calibrates itself, or with Calibrate Now.
 - **Startup:** an option skips the startup movies. The game no longer waits up to ten seconds for its launcher.
 - **Backups of the last five saves,** in the folder `Save Backups` next to the game's saves.
 - **Updates:** a few seconds after the start the mod looks at this page's releases. When there is a newer one, the main menu asks: Yes loads and installs it and starts the game again, No asks again next time, Never Show Again turns the check off. Nothing is ever loaded without a Yes.
+
+
+The three choices of the option Textures at the same spots in Dionysus Park, Pauper's Drop and Outer Persephone's Protector Trials map, from left to right: Remaster, Original 2010, Reborn. All of them are the Remaster with this mod, and nothing but the option was changed:
+
+![Three places with the three choices. With Original 2010 the Gene Bank in Dionysus Park hangs on a yellow wall and the sand has ripples, the ceiling in Pauper's Drop is green and its rubble darker, and the paint of the wall in the Protector Trials map peels off in large flakes](images/looks.jpg)
 
 
 A railing at 3840x2160, enlarged four times: on the left the game alone with its own anti-aliasing (FXAA) on, on the right the mod.
@@ -62,7 +71,7 @@ The same pool with the game's fixed picture on the left and with Reflective Wate
 ![A pool at some stairs: white and green spots on the water in the game, the mirrored stairs and railing with the mod](images/water.jpg)
 
 
-A counter in Dionysus Park, the frame of a sign in Inner Persephone and a door frame in Dionysus Park: on the left as the game has them, on the right with the mod (Fix Wrong Textures and Remake Lost Textures, both on as they come):
+A counter in Dionysus Park, the frame of a sign in Inner Persephone and a door frame in Dionysus Park: on the left as the game has them, on the right with the mod (Textures: Reborn, as it comes):
 
 ![The counter is striped patches of moss and wood in the game and cracked, mossy stone with the mod; the sign has a dark, uneven frame with stray lines in the game and an even metal one with the mod; the door frame is patches of white and brown wood in the game and worn, rusty metal with grooves in the right places with the mod](images/textures2.jpg)
 
@@ -90,7 +99,7 @@ Missing and fixed textures
 
 The Remaster has new, larger textures, but some of the old ones are missing, and the things that wore them show something else: bookshelves have a floor's boards, broken walls a striped concrete, a smashed vending machine looks new. In Dionysus Park, which lay under water for years, many things look clean, because their mossy textures are still laid out for the shapes of 2010.
 
-The mod brings 36 textures for these things: 25 that are missing, and 11 that the Remaster still has but that no longer fit. They are made to look like those of 2010, out of **the Remaster's own textures**: its wood, rust, moss, dirt, metal and cloth, laid onto the new shapes, with fresh grain and wear where the Remaster has nothing that fits, and brought to the colors things had then. They are in `BioShock2Reborn\textures` (66 MB), ready to use. Nothing is worked out on your PC any more, as it was until version 1.04. You do not need the game of 2010, and none of its pictures are in this download: from the old game the mod only knows where on a thing which material goes, and three average color values for each texture. The game's files are not changed.
+The mod brings 36 textures for these things: 25 that are missing, and 11 that the Remaster still has but that no longer fit. They are made to look like those of 2010, out of **the Remaster's own textures**: its wood, rust, moss, dirt, metal and cloth, laid onto the new shapes, with fresh grain and wear where the Remaster has nothing that fits, and brought to the colors things had then. They are in `BioShock2Reborn\textures` (68 MB), ready to use. Nothing is worked out on your PC any more, as it was until version 1.04. You do not need the game of 2010, and none of its pictures are in this download: from the old game the mod only knows where on a thing which material goes, and three average color values for each texture. The game's files are not changed.
 
 What it is for:
 
@@ -101,17 +110,21 @@ What it is for:
 - the broken El Ammo Bandito in Dionysus Park, and the bloody stretchers of Outer Persephone (the Remaster still has the picture for the stretchers, but they do not wear it)
 - the sign in Pauper's Drop that says "Downtown" again and not "T. Square", which is no place there, and the banner "Give yourself unto Her" there and in Fontaine Futuristics. No other words are changed, and none are invented
 - a door in Inner Persephone, four suitcases, the feet of seven pillars, the painted stairs in Siren Alley's Protector Trials map, seven steel pillars in Fontaine Futuristics
-- the colors of the cabinets, office shelves, sign frames and stools, for which Fix Wrong Textures alone uses the picture of their shine
+- the colors of the cabinets, office shelves, sign frames and stools, for which the choice Remaster uses the picture of their shine
+
+What is dull stays dull: the mossy columns and counters and the rubble shine about as little as in the Remaster, and a wall lamp that is broken stays dark.
+
+One thing was wrong in 2010 already: the splicer in the evening dress has a hard line across her left arm, just above the elbow. Two pieces of her texture meet there, and above the line the edge of the arm lights up while below it stays dark. The mod blends the two into each other on all four of her dresses, and the burn on her arm no longer ends in a straight line. The file `repairs.fix` holds only these spots. They are laid over the game's own texture while it is read, and only if it is the one they were made for. The choices Remaster and Original 2010 show her arm as those games do.
 
 They are faithful to the originals. What a thing is made of, its colors and its state are those of 2010: what was mossy, rusty, burnt or bloody then is so again, and the signs say what they said. 35 of the 36 were held next to the game of 2010 from the same spot, and from a few steps away most can't be told apart (see [TESTS.md](TESTS.md)).
 
 They are not copies, though. Moss, rust and dirt of Dionysus Park are the Remaster's own and now lie where they belong. The cracks, the grain of the wood and the painted letters are the mod's, and lie elsewhere when you hold the two games side by side. The coral in front of Fontaine Futuristics and some rocks in Adonis and Minerva's Den look different from 2010 too, and keep the Remaster's textures.
 
-In the game's menu the option is called **Remake Lost Textures** (Reborn Options, Image Quality). You see a change after the next loading. It is on as it comes and needs Fix Wrong Textures.
+They belong to **Reborn**, the default of the option Textures (Reborn Options, Image Quality). **Remaster** leaves them out, and **Original 2010** shows the real ones out of your own copy of the old game.
 
 The Remaster on the left, the mod on the right, the bookshelf and the office shelves a little brighter than in the game:
 
-![A sign that says T. Square says Downtown; a banner that says We will be Reborn says Give yourself unto Her; a switch box without a front gets its metal door, screws and number back; a new vending machine gets a burnt poster and rust; a clean red stretcher becomes dark and bloody; a bookshelf made of dark floorboards becomes plain light wood; office shelves with black gaps become whole and gray](images/textures5.jpg)
+![A sign that says T. Square says Downtown; a banner that says We will be Reborn says Give yourself unto Her; a switch box without a front gets its metal door with its number and some barnacles back; a new vending machine gets a burnt poster and rust; a clean red stretcher becomes dark and bloody; a bookshelf made of dark floorboards becomes plain light wood; office shelves with black gaps become whole and gray](images/textures5.jpg)
 
 
 Fixes
@@ -139,7 +152,7 @@ Fixes
     - Ryan Amusements: the slot of the ticket machine at the entrance, a broken wooden shelf, a blanket and pillows, and the foot of the open red fridges, which was bare gray.
     - Fontaine Futuristics: seven steel pillars. In several levels: loose boards that lie around.
 
-    The cabinets, shelves, stools and sign frames use the picture the game has for their shine, which still shows them right, so the colors may not be exactly those of 2010. In Dionysus Park the mod uses the clean version of each thing, most of them with a tint that makes it as dark as the mossy one, because the mossy textures in the Remaster are still laid out for the shapes of 2010 and do not fit the new ones. The slot, the shelf, the pipes, pillows, blanket and boards were made for older textures that the Remaster does not have any more. They are laid onto the part of the newer one that shows the same. Which texture belongs where was looked up in the game of 2010, but nothing of that game is in the mod. (Most of these things get a texture of their own from the option [Remake Lost Textures](#missing-and-fixed-textures). What is said here about cabinets, tints and clean versions goes for when that is off.) The tinted copies are left out of saved games. The windows, the glass ceiling, the open stairs and the broken counters are saved the way the mod put them right, with the game's own materials. One switch (Fix Wrong Textures) turns it off.
+    The cabinets, shelves, stools and sign frames use the picture the game has for their shine, which still shows them right, so the colors may not be exactly those of 2010. In Dionysus Park the windows, wall lamps, counter ends, door frames, fence posts and wall machines get the clean version of each thing, made as dull as the mossy one, because the mossy textures in the Remaster are still laid out for the shapes of 2010 and do not fit the new ones. The columns, arches and broken counters keep the mossy one all the same: a clean, bright column would stand out more than moss in the wrong place. The slot, the shelf, the pipes, pillows, blanket and boards were made for older textures that the Remaster does not have any more. They are laid onto the part of the newer one that shows the same. Which texture belongs where was looked up in the game of 2010, but nothing of that game is in the mod. (With Reborn most of these things get [a texture of their own](#missing-and-fixed-textures). What is said here about cabinets and clean versions goes for the choice Remaster.) These copies are left out of saved games. The windows, the glass ceiling and the open stairs are saved the way the mod put them right, with the game's own materials.
 - **Brightness** changed the colors of the whole desktop and left them changed. Now only the game's own picture gets brighter or darker.
 - **Blurred text:** every letter was one small picture, stretched to the size of the screen. Now each letter is drawn at the size it is shown at.
 - **Stuttering camera:** steps, swings and blows moved the view 30 times a second at any frame rate. Now they move with every picture.
@@ -162,20 +175,32 @@ In the game: Options, then Reborn Options, in the main menu or the pause menu.
 | Page | Options |
 | --- | --- |
 | Display | Display mode, resolution, refresh rate, aspect ratio, vertical sync, frame rate limit, renderer, performance display |
-| Image Quality | Render scale, anti-aliasing, TAA sharpness, sharpening, texture filtering, draw distance, best models, keep textures loaded, fix wrong textures, remake lost textures, reflections, water ripples, reflective water and its strength, deep color |
+| Image Quality | Textures (Reborn, Remaster or Original 2010), render scale, anti-aliasing, TAA sharpness, sharpening, texture filtering, draw distance, best models, keep textures loaded, reflections, water ripples, reflective water and its strength, deep color |
 | Shadows and Lighting | Shadow resolution, edges, softness, detailed far shadows, ambient occlusion, screen space reflections |
 | Effects | Bloom, depth of field, fog, indoor fog, atmosphere, light shafts, sun rays, sun glare, heat haze, eye adaptation, color tint, radial and gaussian blur, blood on the screen, soft particles, steady glass and steam, motion blur, god rays |
 | Lens and Film | Halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion |
-| Color | Color grading, brightness, contrast, gamma, saturation, vibrance, temperature, restore the original look |
+| Color | Color grading, brightness, contrast, gamma, saturation, vibrance, temperature |
 | Camera and Interface | Field of view, weapon field of view, cutscene lock, look centering, idle animations, head bob, weapon sway, camera shake, recoil and its strength, diving helmet, interface at the sides and its size |
 | Controller | Button prompts, button layout, swap A and B, look speeds, response curve, dead zones, vibration, aim assist, raw mouse |
 | Gyro Aiming | When, sensitivity, space, slower with a narrow view, smoothing, calibrate now |
 | Game and Updates | Startup movies, quick start, save backups, smooth camera animations, spears that pin bodies, loot that follows your needs, fire, rewards, lost sounds, hacking with the mouse, look for updates |
 
+| | |
+| --- | --- |
+| ![The page Reborn Options](images/menu-main.jpg) | ![The page Display](images/menu-display.jpg) |
+| ![The page Image Quality with Textures at the top](images/menu-image.jpg) | ![The question about the restart](images/menu-restart.jpg) |
+| ![The page Shadows and Lighting](images/menu-light.jpg) | ![The page Effects](images/menu-effects.jpg) |
+| ![The page Lens and Film](images/menu-lens.jpg) | ![The page Color](images/menu-color.jpg) |
+| ![The page Camera and Interface](images/menu-camera.jpg) | ![The page Controller](images/menu-controller.jpg) |
+| ![The page Gyro Aiming](images/menu-gyro.jpg) | ![The page Game and Updates](images/menu-game.jpg) |
+
 
 Good to know
 -------
 
+- **Original 2010** needs the old BioShock 2 on the same PC. Who owns the Remaster on GOG or Steam usually has it too. The mod looks in the folders next to the Remaster and where GOG and Steam have it installed. If it is somewhere else, write its folder into `BioShock2Reborn\BioShock2Reborn.ini`, under `[Graphics]`: `originalGame=D:\Games\BioShock 2`. If it is not there, the menu says so and the game looks like Reborn. Nothing of that game is in the mod, none of its files is changed, and nothing of it is enlarged: its textures are as large as they were in 2010. Loading a level takes about two to three seconds longer than with Reborn.
+- **A new choice under Textures needs a restart of the game.** When you leave the page Image Quality with another choice, the menu asks: Yes closes the game and starts it again with the new textures, No keeps the ones you had. Save first, because progress since your last save is lost.
+- **What Original 2010 leaves as it is in the Remaster:** how the game plays (enemies, items, physics, controls), the menus and the interface, the films, the sounds and the room behind the main menu. A few dozen small things that only the old levels have are not brought back, most of them clouds of spray in Adonis. The mod's own picture options (shadows, anti-aliasing, reflections and the rest) keep working and still change the picture. Switch off what you do not want.
 - The films of the story are files of 1920x1080 with 30 pictures a second, the short plasmid films 640 pixels wide. They keep their shape on every screen, but have no more detail than that.
 - Eye adaptation, color grading, motion blur, god rays and the page Lens and Film are additions. They are off, or change nothing, as they come.
 - Deep Color is the most expensive option in rooms full of light shafts, rain or smoke. On a weaker graphics card turn it off first, then ambient occlusion.
@@ -190,7 +215,7 @@ Performance
 
 Radeon RX 9070 XT, 3840x2160, no limit, frames per second, the average of three places in each level. "The game alone" is the game without the mod at its own highest settings, with its FXAA and the 16x texture filter:
 
-| Level | The game alone | Mod, original look | Mod, its own settings | The same with DirectX 11 |
+| Level | The game alone | Mod, its additions off | Mod, its own settings | The same with DirectX 11 |
 | --- | --- | --- | --- | --- |
 | Siren Alley | 598 | 356 | 178 | 192 |
 | Pauper's Drop | 596 | 380 | 187 | 200 |
@@ -200,7 +225,7 @@ Radeon RX 9070 XT, 3840x2160, no limit, frames per second, the average of three 
 | Minerva's Den | 478 | 348 | 182 | 191 |
 | Free of the game's 4 GB | 1,181 to 834 MB | 1,923 to 1,779 MB | 1,922 to 1,755 MB | 1,784 to 1,522 MB |
 
-The mod's own settings cost frames because they draw more: larger and softer shadows, ambient occlusion, TAA and SMAA, 16-bit color, full size reflections. "Original look" still has TAA on. Restore the Original Look on the page Color goes back to the game's own effects and FXAA. The free memory is there with any settings: running out of it is one of the things the game crashes from.
+The mod's own settings cost frames because they draw more: larger and softer shadows, ambient occlusion, TAA and SMAA, 16-bit color, full size reflections. Switching these off takes most of that back (TAA was still on for the second column). The free memory is there with any settings: running out of it is one of the things the game crashes from.
 
 All tests and numbers: [TESTS.md](TESTS.md).
 

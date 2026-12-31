@@ -13,13 +13,13 @@ struct Picture { int w = 0, h = 0, levels = 0; bool alpha = false; std::vector<u
 static bool Load(FILE* f, Picture& p) { uint32_t h[6]; if (fread(h, 1, 24, f) != 24 || h[0] != 0x31545350 || h[1] > 8192 || h[2] > 8192 || h[1] < 4 || h[2] < 4 || h[3] < 1 || h[3] > 14 || h[5] > 128u << 20) return false; p.w = h[1]; p.h = h[2]; p.levels = h[3]; p.alpha = h[4] != 0; size_t want = 0;
     for (uint32_t i = 0; i < h[3]; ++i) want += (size_t)((std::max(1u, h[1] >> i) + 3) / 4) * ((std::max(1u, h[2] >> i) + 3) / 4) * (p.alpha ? 16 : 8); if (want != h[5]) return false; p.data.resize(want); return fread(p.data.data(), 1, want, f) == want; }
 void LostTick() {      // called with every picture
-    const int want = g_cfg.lostTextures && g_cfg.fixMaterials; if (s_wanted == want) return; s_wanted = want; if (!want) return; s_ready = 0; for (int i = 0; i < kCount; ++i) s_ready += s_have[i] = GetFileAttributesW(File(i).c_str()) != INVALID_FILE_ATTRIBUTES; Log("The lost textures: %d of %d are there", s_ready, kCount);
+    const int want = g_cfg.textures != 0; if (s_wanted == want) return; s_wanted = want; if (!want) return; s_ready = 0; for (int i = 0; i < kCount; ++i) s_ready += s_have[i] = GetFileAttributesW(File(i).c_str()) != INVALID_FILE_ATTRIBUTES; Log("The lost textures: %d of %d are there", s_ready, kCount);
     const std::wstring dir = g_modDir + L"cache\\"; WIN32_FIND_DATAW d; HANDLE h = FindFirstFileW((dir + L"*.pst*").c_str(), &d); if (h != INVALID_HANDLE_VALUE) { do DeleteFileW((dir + d.cFileName).c_str()); while (FindNextFileW(h, &d)); FindClose(h); } }      // (version 1.04 and older made them on the player's PC and kept them there)
 const char* LostStatus() {
-    static char b[300]; if (g_cfg.lostTextures && !g_cfg.fixMaterials) return "This needs Fix Wrong Textures."; if (g_cfg.lostTextures && s_ready < kCount) { snprintf(b, sizeof b, "Only %d of its %d textures are in BioShock2Reborn\\textures. Copy the mod's folder anew.", s_ready, kCount); return b; }
-    return "The Remaster lost some textures of 2010. These are made anew out of the Remaster's own ones, so that things look as they did then. You see a change after the next loading."; }
+    static char b[300]; int n = 0; for (int i = 0; i < kCount; ++i) n += GetFileAttributesW(File(i).c_str()) != INVALID_FILE_ATTRIBUTES; if (n < kCount) { snprintf(b, sizeof b, "Only %d of the mod's %d textures are in BioShock2Reborn\\textures. Copy the mod's folder anew.", n, kCount); return b; }
+    return "Everything from the remaster, with the wrong and missing textures fixed and all the textures this mod made new."; }
 int LostJob(const char* name) { for (int i = 0; i < kCount; ++i) if (!strcmp(kNames[i], name)) return i; return -1; }
-bool LostHas(int job) { return g_cfg.lostTextures && s_wanted == 1 && job >= 0 && s_have[job]; }
+bool LostHas(int job) { return g_cfg.textures && s_wanted == 1 && job >= 0 && s_have[job]; }
 // ---- as a texture of the game: it is made with the engine's own calls, like one that is painted by the program, and handed all its sizes
 struct Mine { int job; uint32_t name[2]; }; static std::unordered_map<UObj*, Mine> s_mine; static std::map<std::pair<int, UObj*>, UObj*> s_level;
 static UObj* Root(UObj* o) { for (int i = 0; o && i < 8; ++i) { UObj* g = o->At<UObj*>(0x1c); if (!g) break; o = g; } return o; }

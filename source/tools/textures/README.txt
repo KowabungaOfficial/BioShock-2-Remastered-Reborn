@@ -24,6 +24,14 @@ What was taken from the game of 2010 are measures, not pictures:
   pk.cpp                        packs a picture as the graphics card wants it (DXT1 or DXT5, with its
                                 smaller versions) into a .pst file
 
+  repair.py                     something else: the hard line across the left arm of the splicer in the
+                                evening dress. Two pieces of her pictures meet there with different
+                                brightness, in both games. The script finds where they meet on the body and
+                                lets one run into the other. Only the blocks that change are kept, in
+                                repairs.fix. The mod lays them over the Remaster's own picture while the game
+                                loads it
+  fdx.py                        reads DXT pictures
+
 The scripts want Python with numpy, OpenCV and Pillow, and a folder with the Remaster's textures
 unpacked; the paths at the top of lib.py say where. They are here to show how it was done. Nobody needs
 them to play or to build the mod: the finished pictures are in BioShock2Reborn\textures.

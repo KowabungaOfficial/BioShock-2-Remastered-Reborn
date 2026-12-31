@@ -14,7 +14,7 @@ struct Settings {
     int aniso = 16, deepColor = 1, reflections = 1, realReflections = 1, ripples = 1, water = 0, drawDistance = 2, sharpLods = 1, streaming = 1;
     // Shadows and lighting
     int shadowRes = 4096, shadowSoft = 1, shadowFar = 1; float shadowSize = 1.f;
-    int ao = 1; float aoStrength = 1.f; int ssr = 0; float ssrStrength = 0.5f; float waterStrength = 1.f; int fixMaterials = 1, lostTextures = 1;
+    int ao = 1; float aoStrength = 1.f; int ssr = 0; float ssrStrength = 0.5f; float waterStrength = 1.f; int textures = 1;      // textures: 0 the Remaster's, where the wrong ones are pointed to the right ones in the game's files, and none made for this mod; 1 Reborn's; 2 those of the BioShock 2 of 2010, out of the player's own copy
     // The game's effects, each with a switch
     int bloom = 1, dof = 1, fog = 1, indoorFog = 1, lightShafts = 1, sunRays = 1, sunGlare = 1, heatHaze = 1, exposure = 0, grading = 1, tint = 1, radialBlur = 1, gaussBlur = 1, screenBlood = 1, atmosphere = 1, softParticles = 1;
     // What the mod adds
@@ -32,5 +32,5 @@ struct Settings {
     // Game
     int skipIntros = 0, fastStart = 1, saveBackups = 1, updates = 1, smoothAnims = 1, spearPins = 1, lootRules = 1, fireOwner = 1, rewards = 1, lostSounds = 1, hackMouse = 1;
     // Debug
-    int dbgRemote = 0, dbgPassthrough = 0, dbgBare = 0, dbgNoFence = 0, dbgLog = 0, dbgAo = 0, dbgTaa = 0;
+    int dbgRemote = 0, dbgPassthrough = 0, dbgBare = 0, dbgNoFence = 0, dbgLog = 0, dbgWhole = 127, dbgAway = 0, dbgAo = 0, dbgTaa = 0;
 };

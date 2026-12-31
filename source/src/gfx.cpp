@@ -289,6 +289,7 @@ struct Samp { D3D11_SAMPLER_DESC d; float made; ID3D11SamplerState* alt; }; stat
 static bool Filtered(const D3D11_SAMPLER_DESC& s) { return s.ComparisonFunc != D3D11_COMPARISON_LESS_EQUAL && s.ComparisonFunc != D3D11_COMPARISON_GREATER && s.MaxLOD > 0 && (s.Filter == D3D11_FILTER_MIN_MAG_MIP_LINEAR || s.Filter == D3D11_FILTER_ANISOTROPIC || s.Filter == D3D11_FILTER_MIN_MAG_LINEAR_MIP_POINT); }
 static void (SM *o_PSSetSamplers)(Ctx*, UINT, UINT, ID3D11SamplerState* const*);
 static void SM Hk_PSSetSamplers(Ctx* c, UINT s, UINT n, ID3D11SamplerState* const* v) {
+    if (s + n > 16) return;
     const bool taa = g_cfg.aaMode == 3; if (g_mine || (g_cfg.aniso <= 1 && !taa) || !v || n > 16) { o_PSSetSamplers(c, s, n, v); return; } ID3D11SamplerState* w[16];
     for (UINT i = 0; i < n; ++i) { w[i] = v[i]; Samp* k = s_samps.Get(v[i]); if (!k) continue; const float want = g_cfg.aniso * 100.f + (taa ? 1 : 0); if (k->made != want) { D3D11_SAMPLER_DESC d = k->d; if (g_cfg.aniso > 1) { d.Filter = D3D11_FILTER_ANISOTROPIC; d.MaxAnisotropy = std::min(16, g_cfg.aniso); } if (taa) d.MipLODBias -= 1;      // TAA puts several pictures together: the textures can be one step finer
          ID3D11SamplerState* a = nullptr; if (SUCCEEDED(o_CreateSampler(g_dev, &d, &a))) { if (k->alt) k->alt->Release(); k->alt = a; k->made = want; } } if (k->alt) w[i] = k->alt; }
@@ -301,8 +302,16 @@ static HRESULT SM Hk_CreateSampler(Dev* d, const D3D11_SAMPLER_DESC* q, ID3D11Sa
 
 // ------------------------------------------------------------------ using them
 static void SM Hk_VSSetCB(Ctx* c, UINT s, UINT n, ID3D11Buffer* const* b) { if (!g_mine && !s && n && b) { g_b.vscbo = b[0]; g_b.vscb = BufOf(b[0]); } o_VSSetCB(c, s, n, b); }
+// A place that does not exist, or something that is no picture, must not reach the driver: it takes both as they are, and what lies next to its own list is gone. Seen once, with a level of 2010
+static int s_odd = 0;
+static bool Odd(const char* what, UINT s, UINT n, UINT most, const void* v) {
+    if (s < most && n <= most - s && !v) return false; if (s_odd++ > 20) return true; std::string t; char c[16]; uintptr_t* p = (uintptr_t*)__builtin_frame_address(0); const uintptr_t end = ((uintptr_t*)NtCurrentTeb())[1]; int k = 0;
+    for (; (uintptr_t)p + 4 < end && k < 12; ++p) { const uintptr_t a = *p - g_delta; if (a > 0x10901000 && a < 0x11750000) { snprintf(c, sizeof c, " %X", (unsigned)a); t += c; ++k; } }
+    Log("Not passed on: %s at %u (%u of them), %p; program %p, from%s", what, s, n, v, g_b.ps, t.c_str()); return true; }
+static void* s_viewOf[4] = {};
+static bool NoView(ID3D11ShaderResourceView* v) { if (!v) return false; if ((uintptr_t)v < 0x10000 || ((uintptr_t)v & 3)) return true; void* t = *(void**)v; if (t == s_viewOf[0] || t == s_viewOf[1]) return false; MEMORY_BASIC_INFORMATION m; if (!VirtualQuery(t, &m, sizeof m) || m.Type != MEM_IMAGE) return true; s_viewOf[s_viewOf[0] ? 1 : 0] = t; return false; }
 static void SM Hk_PSSetCB(Ctx* c, UINT s, UINT n, ID3D11Buffer* const* b) { if (!g_mine && !s && n && b) { g_b.pscbo = b[0]; g_b.pscb = BufOf(b[0]); } o_PSSetCB(c, s, n, b); }
-static void SM Hk_PSSetSRV(Ctx* c, UINT s, UINT n, ID3D11ShaderResourceView* const* v) { if (!g_mine && !s && n == 1 && v) { ID3D11ShaderResourceView* w = ButtonSwap(c, *v); o_PSSetSRV(c, 0, 1, &w); return; } o_PSSetSRV(c, s, n, v); }
+static void SM Hk_PSSetSRV(Ctx* c, UINT s, UINT n, ID3D11ShaderResourceView* const* v) { if (Odd("pictures", s, n, D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT, v && n == 1 && NoView(*v) ? *v : nullptr)) return; if (!g_mine && !s && n == 1 && v) { ID3D11ShaderResourceView* w = ButtonSwap(c, *v); o_PSSetSRV(c, 0, 1, &w); return; } o_PSSetSRV(c, s, n, v); }
 static void SM Hk_PSSetShader(Ctx* c, ID3D11PixelShader* s, ID3D11ClassInstance* const* i, UINT n) { if (!g_mine) { g_b.pso = s; g_b.ps = ShaderOf(s); } o_PSSetShader(c, s, i, n); }
 static void SM Hk_VSSetShader(Ctx* c, ID3D11VertexShader* s, ID3D11ClassInstance* const* i, UINT n) { if (!g_mine) { g_b.vso = s; g_b.vs = ShaderOf(s); } o_VSSetShader(c, s, i, n); }
 static void SM Hk_IASetIL(Ctx* c, ID3D11InputLayout* l) { if (!g_mine) g_b.il = l; o_IASetIL(c, l); }

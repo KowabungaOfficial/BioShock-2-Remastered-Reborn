@@ -52,6 +52,18 @@ in the log) what does not match. No file of the game is changed.
   lost.cpp      the textures the Remaster lost: ready-made files in the folder
                 textures (.pst: all sizes, DXT1 or DXT5), and how they become
                 textures of the engine
+  whole.cpp     "Textures: Original 2010": while a level is loaded, the file of
+                the same level in the player's BioShock 2 of 2010 is read, and
+                what goes by the same name there takes the place of the other
+  original.cpp  the large textures of that game; and the repairs for Reborn: a
+                few blocks of a texture of the Remaster (textures\repairs.fix)
+                are laid over it while it is loaded. The game's files stay as
+                they are
+  programs.cpp  the 2010 game's programs for the graphics card
+                (ShaderCache.pcs10), and the nearest one when a combination is
+                missing
+  twice.cpp     what the Remaster and what the old game say of a thing. Saved
+                games are always written as the Remaster would write them
   sounds.cpp    the sounds the Remaster's list has lost
   water.cpp     reflective water: the game's water drawn once more, with what
                 is in the picture
@@ -65,4 +77,5 @@ Tests
 With [Debug] dbgRemote=1 in BioShock2Reborn.ini the mod reads commands from
 BioShock2Reborn/cmd.txt and answers in out.txt: level, tp, spot, seek, pan,
 film, shot, phys, prof, mem, tour, soundrace <ms> (the crash in fights, forced),
-crashes, set <setting> <value> and more (see remote.cpp). Without that setting none of it runs.
+crashes, set <setting> <value> and more (see remote.cpp). Without that setting
+none of it runs.
